@@ -15,7 +15,6 @@
       color: #064E3B;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar for smooth mobile feel */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -28,7 +27,7 @@
       border-radius: 9999px;
     }
     .safe-bottom {
-      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
     .nav-safe-bottom {
       padding-bottom: env(safe-area-inset-bottom);
@@ -44,11 +43,10 @@
 </head>
 <body class="min-h-screen flex flex-col select-none sm:select-auto">
 
-  <!-- TOP HEADER (Emerald Green) -->
+  <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 bg-gradient-to-r from-[#047857] to-[#059669] text-white shadow-md">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Shuttlecock SVG Icon -->
         <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2L8 10h8L12 2z"/>
@@ -61,12 +59,11 @@
           <h1 id="headerClubName" class="font-bold text-base sm:text-lg leading-tight truncate">CLB Cầu Lông Tổ 7 - La Khê</h1>
           <div class="flex items-center gap-1.5 text-[11px] text-emerald-100 mt-0.5">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300 inline-block"></span>
-            <span id="syncStatusText" class="truncate">Đang kết nối dữ liệu...</span>
+            <span id="syncStatusText" class="truncate">Đang kết nối Realtime Database...</span>
           </div>
         </div>
       </div>
 
-      <!-- Admin Mode Toggle Button -->
       <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-white/15 hover:bg-white/25 border border-white/25 text-white shadow-sm">
         <svg id="lockIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -75,6 +72,11 @@
         <span id="adminBtnLabel">Quản trị</span>
       </button>
     </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="appContainer" class="flex-1 max-w-lg w-full mx-auto px-3.5 pt-3.5 safe-bottom"></main>
+
   <!-- BOTTOM NAVIGATION (5 TABS) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-emerald-200 shadow-[0_-4px_16px_rgba(5,150,105,0.08)] nav-safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
@@ -129,32 +131,68 @@
     </div>
   </nav>
 
-  <!-- CUSTOM MODAL BACKDROP -->
+  <!-- MODAL -->
   <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modalContainer" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden animate-fade-in max-h-[90vh] flex flex-col">
-      <!-- Modal content injected via JS -->
-    </div>
+    <div id="modalContainer" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden animate-fade-in max-h-[90vh] flex flex-col"></div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-sm flex flex-col gap-2"></div>
 
-  <!-- Hidden file input for JSON Import -->
+  <!-- HIDDEN JSON INPUT -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
 
-  <!-- FIREBASE & APPLICATION SCRIPT -->
-  <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- DEFAULT 21 MEMBERS ROSTER -->
+  <script>
+    const DEFAULT_MEMBERS_ROSTER = [
+      { id: "m_01", name: "Hoàng Bách", defaultCoeff: 1 },
+      { id: "m_02", name: "Tường Nguyễn", defaultCoeff: 1 },
+      { id: "m_03", name: "A. Hưng", defaultCoeff: 1 },
+      { id: "m_04", name: "A. Mạnh", defaultCoeff: 1 },
+      { id: "m_05", name: "Lê Vũ Thành", defaultCoeff: 1 },
+      { id: "m_06", name: "Bùi Thế Long", defaultCoeff: 1 },
+      { id: "m_07", name: "Đăng Bộ Land", defaultCoeff: 1 },
+      { id: "m_08", name: "Dong Ba Duong", defaultCoeff: 1 },
+      { id: "m_09", name: "Duy Hòa", defaultCoeff: 1 },
+      { id: "m_10", name: "Hữu Thắng", defaultCoeff: 1 },
+      { id: "m_11", name: "Lăng", defaultCoeff: 1 },
+      { id: "m_12", name: "Mr Linh", defaultCoeff: 1 },
+      { id: "m_13", name: "Nguyễn Đức Thịnh", defaultCoeff: 1 },
+      { id: "m_14", name: "Nguyễn Tài Anh", defaultCoeff: 1 },
+      { id: "m_15", name: "Nguyễn Xuân Hải", defaultCoeff: 1 },
+      { id: "m_16", name: "Nguyễn Xuân Sơn", defaultCoeff: 1 },
+      { id: "m_17", name: "Tùng Vũ", defaultCoeff: 1 },
+      { id: "m_18", name: "Văn Vỹ", defaultCoeff: 1 },
+      { id: "m_19", name: "Xuân Thành", defaultCoeff: 1 },
+      { id: "m_20", name: "Sếp Lâm", defaultCoeff: 1 },
+      { id: "m_21", name: "A.Tám", defaultCoeff: 1 }
+    ];
 
-    // =========================================================================
-    // 1. DEFAULT CLEAN STATE (STRICTLY NO DUMMY DATA)
-    // =========================================================================
+    window.getDefaultMembersClone = function() {
+      return DEFAULT_MEMBERS_ROSTER.map(m => ({ ...m }));
+    };
+  </script>
+
+  <!-- FIREBASE REALTIME DATABASE SYNC MODULE -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
     const DEFAULT_CLUB_NAME = "CLB Cầu Lông Tổ 7 - La Khê";
-    const LOCAL_CACHE_KEY = "clb_caulong_to7_lakhe_cache_v1";
+    const LOCAL_CACHE_KEY = "clb_caulong_to7_lakhe_cache_v2";
     const LOCAL_ADMIN_SESSION_KEY = "clb_caulong_to7_admin_unlocked";
-    const LOCAL_CUSTOM_FB_KEY = "clb_caulong_to7_custom_firebase";
+    const RTDB_PATH = "clb_caulong_to7_lakhe/state";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAzH8O3SzQlc9F01mhrxT0WckgOYP3qXro",
+      authDomain: "clb-caulong-to7-lakhe.firebaseapp.com",
+      databaseURL: "https://clb-caulong-to7-lakhe-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "clb-caulong-to7-lakhe",
+      storageBucket: "clb-caulong-to7-lakhe.firebasestorage.app",
+      messagingSenderId: "795917023307",
+      appId: "1:795917023307:web:2549659159e911320d75ce",
+      measurementId: "G-SESVKKHTSH"
+    };
 
     function createInitialEmptyState() {
       return {
@@ -165,30 +203,29 @@
           bankAccount: "",
           bankOwner: "",
           roundUpThousand: true,
-          adminPassword: "" // Empty initially -> prompt admin to set or use default '123456' until set
+          adminPassword: ""
         },
-        members: window.getDefaultMembersClone(),    // { id, name, defaultCoeff }
-        courts: [],     // { id, name, note }
-        sessions: [],   // { id, date, courtName, courtCost, shuttleQty, shuttlePrice, otherCost, totalCost, surplus, participants: [{ id, name, isGuest, coeff, rawAmount, finalAmount }] }
-        betMatches: [], // { id, date, mode: 'singles'|'doubles', stake, payoutMode: 'fund'|'winner', team1: [{id, name}], team2: [{id, name}], winnerTeam: 1|2, score, perLoserAmount, perWinnerAmount }
-        payments: [],   // { id, memberId, memberName, amount, date, note }
+        members: window.getDefaultMembersClone(),
+        courts: [],
+        sessions: [],
+        betMatches: [],
+        payments: [],
         updatedAt: 0
       };
     }
 
-    // Global App State
     window.appState = createInitialEmptyState();
     window.uiState = {
       activeTab: 'session',
       isAdmin: sessionStorage.getItem(LOCAL_ADMIN_SESSION_KEY) === 'true',
-      syncMode: 'connecting', // 'cloud' | 'local' | 'connecting' | 'error'
+      syncMode: 'connecting',
       editingSessionId: null,
       draftSession: {
         date: new Date().toISOString().slice(0, 10),
         courtName: "",
         selectedCourtId: "",
-        attendance: {}, // { memberId: { checked: bool, coeff: number } }
-        guests: [],     // { id, name, coeff }
+        attendance: {},
+        guests: [],
         courtCost: "",
         shuttleQty: "",
         shuttlePrice: "",
@@ -196,9 +233,9 @@
       },
       draftBet: {
         date: new Date().toISOString().slice(0, 10),
-        mode: 'doubles', // 'singles' | 'doubles'
+        mode: 'doubles',
         stake: '50.000',
-        payoutMode: 'fund', // 'fund' (thua đóng vào quỹ CLB) | 'winner' (thua trả cho đội thắng)
+        payoutMode: 'fund',
         t1p1: '',
         t1p1Custom: '',
         t1p2: '',
@@ -213,112 +250,9 @@
       expandedDebtMemberId: null
     };
 
-    // Firebase references
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let unsubscribeSnapshot = null;
-    let activeAppId = typeof __app_id !== 'undefined' ? __app_id : 'clb-caulong-to7-lakhe';
-
-    // =========================================================================
-    // 2. FIREBASE INITIALIZATION & REAL-TIME SYNC
-    // =========================================================================
-    function getFirebaseConfigToUse() {
-      // 1. Check user custom Firebase config saved in browser (for self-hosting on Cloudflare Pages)
-      const customRaw = localStorage.getItem(LOCAL_CUSTOM_FB_KEY);
-      if (customRaw) {
-        try {
-          const parsed = JSON.parse(customRaw);
-          if (parsed && parsed.apiKey && parsed.projectId) {
-            return { config: parsed, isCustom: true };
-          }
-        } catch (e) {
-          console.warn("Invalid custom Firebase config:", e);
-        }
-      }
-      // 2. Fallback to environment-provided __firebase_config
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          return { config: JSON.parse(__firebase_config), isCustom: false };
-        } catch (e) {
-          console.warn("Invalid environment Firebase config:", e);
-        }
-      }
-      return null;
-    }
-
-    async function initFirebaseSync() {
-      // Load local cache immediately for instant first paint
-      loadFromLocalCache();
-      renderApp();
-
-      const fbInfo = getFirebaseConfigToUse();
-      if (!fbInfo) {
-        setSyncStatus('local', 'Lưu cục bộ (Chưa nối Server)');
-        return;
-      }
-
-      try {
-        setSyncStatus('connecting', 'Đang kết nối Server...');
-        // Clean up existing apps if re-initializing
-        for (const existing of getApps()) {
-          await deleteApp(existing);
-        }
-
-        const app = initializeApp(fbInfo.config);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        // RULE 3: Authenticate BEFORE any Firestore queries
-        if (!fbInfo.isCustom && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          setSyncStatus('local', 'Chế độ Offline (Local)');
-          return;
-        }
-
-        // RULE 1: Strict public artifact path so all club members share the exact same live document
-        const clubDocRef = doc(db, 'artifacts', activeAppId, 'public', 'data', 'club_state', 'main');
-
-        if (unsubscribeSnapshot) unsubscribeSnapshot();
-
-        unsubscribeSnapshot = onSnapshot(
-          clubDocRef,
-          (snapshot) => {
-            if (snapshot.exists()) {
-              const serverData = snapshot.data();
-              if (serverData && serverData.payload) {
-                try {
-                  const parsed = JSON.parse(serverData.payload);
-                  mergeServerState(parsed);
-                  saveToLocalCache();
-                  setSyncStatus('cloud', 'Đã đồng bộ Server');
-                  renderApp();
-                } catch (err) {
-                  console.error("Parse server payload error:", err);
-                }
-              }
-            } else {
-              // Document doesn't exist yet on cloud -> stay clean & mark connected
-              setSyncStatus('cloud', 'Server sẵn sàng (Trống)');
-              renderApp();
-            }
-          },
-          (error) => {
-            console.error("Firestore onSnapshot error:", error);
-            setSyncStatus('error', 'Lỗi đồng bộ (Dùng bản lưu máy)');
-          }
-        );
-      } catch (err) {
-        console.error("Firebase init failed:", err);
-        setSyncStatus('local', 'Offline (Lưu trên máy)');
-      }
-    }
+    let rtdb = null;
+    let dbRef = null;
+    let isWritingToCloud = false;
 
     function mergeServerState(incoming) {
       const base = createInitialEmptyState();
@@ -331,9 +265,8 @@
         payments: Array.isArray(incoming.payments) ? incoming.payments : [],
         updatedAt: incoming.updatedAt || Date.now()
       };
-      // Sync default shuttle price into draft if draft price is still empty
       if (!window.uiState.draftSession.shuttlePrice && window.appState.settings.defaultShuttlePrice > 0) {
-        window.uiState.draftSession.shuttlePrice = formatNumberInput(window.appState.settings.defaultShuttlePrice);
+        window.uiState.draftSession.shuttlePrice = Number(window.appState.settings.defaultShuttlePrice).toLocaleString('vi-VN');
       }
     }
 
@@ -344,7 +277,7 @@
           mergeServerState(JSON.parse(raw));
         }
       } catch (e) {
-        console.warn("Cache read error:", e);
+        console.warn("Local cache read error:", e);
       }
     }
 
@@ -352,36 +285,9 @@
       try {
         localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(window.appState));
       } catch (e) {
-        console.warn("Cache write error:", e);
+        console.warn("Local cache write error:", e);
       }
     }
-
-    // Persist state to both LocalCache and Cloud Server (Admin only)
-    window.persistAppState = async function(successMsg = "Đã lưu & đồng bộ!") {
-      window.appState.updatedAt = Date.now();
-      saveToLocalCache();
-      renderApp();
-
-      if (db && currentUser) {
-        try {
-          setSyncStatus('connecting', 'Đang đẩy lên Server...');
-          const clubDocRef = doc(db, 'artifacts', activeAppId, 'public', 'data', 'club_state', 'main');
-          await setDoc(clubDocRef, {
-            payload: JSON.stringify(window.appState),
-            updatedAt: window.appState.updatedAt,
-            updatedBy: currentUser.uid
-          });
-          setSyncStatus('cloud', 'Đã đồng bộ Server');
-          if (successMsg) showToast(successMsg, 'success');
-        } catch (err) {
-          console.error("Failed to sync to cloud:", err);
-          setSyncStatus('error', 'Lỗi đẩy Server (Đã lưu máy)');
-          showToast("Đã lưu trên máy nhưng chưa đẩy được lên Server!", "warning");
-        }
-      } else {
-        if (successMsg) showToast(successMsg + " (Lưu cục bộ)", "success");
-      }
-    };
 
     function setSyncStatus(mode, text) {
       window.uiState.syncMode = mode;
@@ -396,13 +302,79 @@
       );
     }
 
-    window.reinitFirebaseWithCustomConfig = initFirebaseSync;
+    window.persistAppState = async function(successMsg = "Đã lưu & đồng bộ lên Server!") {
+      window.appState.updatedAt = Date.now();
+      saveToLocalCache();
+      if (typeof window.renderApp === 'function') window.renderApp();
+
+      if (dbRef) {
+        try {
+          isWritingToCloud = true;
+          setSyncStatus('connecting', 'Đang đẩy lên Realtime DB...');
+          await set(dbRef, window.appState);
+          setSyncStatus('cloud', 'Đã đồng bộ Realtime DB');
+          if (successMsg && typeof window.showToast === 'function') {
+            window.showToast(successMsg, 'success');
+          }
+        } catch (err) {
+          console.error("Realtime DB write error:", err);
+          setSyncStatus('error', 'Lỗi ghi DB (Kiểm tra Rules)');
+          if (typeof window.showToast === 'function') {
+            window.showToast("Đã lưu trên máy, nhưng chưa ghi được lên Firebase Rules!", "warning");
+          }
+        } finally {
+          setTimeout(() => { isWritingToCloud = false; }, 300);
+        }
+      } else {
+        if (successMsg && typeof window.showToast === 'function') {
+          window.showToast(successMsg + " (Lưu cục bộ)", "success");
+        }
+      }
+    };
+
+    function initRealtimeDatabase() {
+      loadFromLocalCache();
+      if (typeof window.renderApp === 'function') window.renderApp();
+
+      try {
+        setSyncStatus('connecting', 'Đang kết nối Realtime DB...');
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        rtdb = getDatabase(app);
+        dbRef = ref(rtdb, RTDB_PATH);
+
+        onValue(
+          dbRef,
+          (snapshot) => {
+            if (isWritingToCloud) return;
+            if (snapshot.exists()) {
+              const data = snapshot.val();
+              if (data) {
+                mergeServerState(data);
+                saveToLocalCache();
+                setSyncStatus('cloud', 'Đã đồng bộ Realtime DB');
+                if (typeof window.renderApp === 'function') window.renderApp();
+              }
+            } else {
+              setSyncStatus('cloud', 'Realtime DB sẵn sàng');
+              if (typeof window.renderApp === 'function') window.renderApp();
+            }
+          },
+          (error) => {
+            console.error("Realtime DB read error:", error);
+            setSyncStatus('error', 'Lỗi đọc DB (Kiểm tra Rules)');
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setSyncStatus('local', 'Lưu cục bộ (Offline)');
+      }
+    }
+
+    initRealtimeDatabase();
   </script>
 
+  <!-- CORE APPLICATION LOGIC & UI RENDERER -->
   <script>
-    // =========================================================================
-    // 3. HELPER UTILITIES (FORMATTING, MATH, CLIPBOARD, TOAST, MODAL)
-    // =========================================================================
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
       return String(str)
@@ -441,14 +413,185 @@
       return isoDate;
     }
 
-    // Calculate live preview of current draft session
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-[#047857] text-white border-emerald-400' :
+                 type === 'warning' ? 'bg-amber-600 text-white border-amber-300' :
+                 type === 'error' ? 'bg-rose-600 text-white border-rose-300' :
+                 'bg-slate-800 text-white border-slate-600';
+      el.className = `${bg} border px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium text-center animate-fade-in`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
+    };
+
+    function openModal(innerHTML) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const container = document.getElementById('modalContainer');
+      container.innerHTML = innerHTML;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function copyTextToClipboard(text, successMsg = "Đã sao chép vào bộ nhớ tạm!") {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        window.showToast(successMsg, 'success');
+      } catch (err) {
+        window.showToast("Không thể tự sao chép, vui lòng bôi đen copy thủ công.", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function getEffectiveAdminPassword() {
+      const saved = window.appState.settings.adminPassword;
+      return saved && saved.trim() !== "" ? saved.trim() : "123456";
+    }
+
+    function handleAdminButtonClick() {
+      if (window.uiState.isAdmin) {
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-emerald-950">Thoát quyền quản trị?</h3>
+              <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <p class="text-sm text-slate-600">Ứng dụng sẽ quay về <strong>Chế độ Chỉ xem</strong> để tránh bấm nhầm trên điện thoại.</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+              <button onclick="logoutAdmin()" class="py-3 rounded-xl bg-[#059669] text-white font-semibold text-sm shadow-sm">Khóa lại ngay</button>
+            </div>
+          </div>
+        `);
+      } else {
+        const isDefaultPwd = !window.appState.settings.adminPassword;
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-emerald-950">Đăng nhập Quản trị</h3>
+              <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <p class="text-xs text-slate-600">Nhập mật khẩu quản trị để mở khóa chỉnh sửa, chốt sổ buổi tập, ghi kèo độ và gạch nợ.</p>
+            ${isDefaultPwd ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">💡 Mật khẩu mặc định ban đầu là <strong>123456</strong>. Anh có thể đổi mật khẩu mới trong tab <strong>Cài đặt</strong>.</div>` : ''}
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1.5">Mật khẩu quản trị</label>
+              <input id="adminPwdInput" type="password" inputmode="numeric" placeholder="Nhập mật khẩu..." class="w-full px-4 py-3 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-[#059669] text-base" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+              <p id="adminPwdError" class="hidden text-xs text-rose-600 font-medium mt-1.5">Mật khẩu chưa chính xác!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Đóng</button>
+              <button onclick="submitAdminLogin()" class="py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-sm shadow-sm">Mở khóa</button>
+            </div>
+          </div>
+        `);
+        setTimeout(() => document.getElementById('adminPwdInput')?.focus(), 100);
+      }
+    }
+
+    function submitAdminLogin() {
+      const input = document.getElementById('adminPwdInput');
+      const errEl = document.getElementById('adminPwdError');
+      if (!input) return;
+      if (input.value.trim() === getEffectiveAdminPassword()) {
+        window.uiState.isAdmin = true;
+        sessionStorage.setItem("clb_caulong_to7_admin_unlocked", 'true');
+        closeModal();
+        window.showToast("Đã mở khóa Chế độ Quản trị!", "success");
+        window.renderApp();
+      } else {
+        errEl?.classList.remove('hidden');
+        input.focus();
+      }
+    }
+
+    function logoutAdmin() {
+      window.uiState.isAdmin = false;
+      window.uiState.editingSessionId = null;
+      sessionStorage.removeItem("clb_caulong_to7_admin_unlocked");
+      closeModal();
+      window.showToast("Đã khóa về Chế độ Chỉ xem.");
+      window.renderApp();
+    }
+
+    function requireAdmin() {
+      if (!window.uiState.isAdmin) {
+        handleAdminButtonClick();
+        return false;
+      }
+      return true;
+    }
+
     function calculateDraftBreakdown() {
       const d = window.uiState.draftSession;
-    // Compute aggregated debt & surplus across all sessions, betMatches & payments
+      const courtCost = parseFormattedNumber(d.courtCost);
+      const shuttleQty = Math.max(0, Number(d.shuttleQty) || 0);
+      const shuttlePrice = parseFormattedNumber(d.shuttlePrice);
+      const shuttleCost = shuttleQty * shuttlePrice;
+      const otherCost = parseFormattedNumber(d.otherCost);
+      const totalCost = courtCost + shuttleCost + otherCost;
+
+      const activePlayers = [];
+      for (const m of window.appState.members) {
+        const att = d.attendance[m.id];
+        if (att && att.checked) {
+          const coeff = Math.max(0.1, Number(att.coeff ?? m.defaultCoeff) || 1);
+          activePlayers.push({ id: m.id, name: m.name, isGuest: false, coeff });
+        }
+      }
+      for (const g of d.guests) {
+        if (g.name && g.name.trim() !== "") {
+          const coeff = Math.max(0.1, Number(g.coeff) || 1);
+          activePlayers.push({ id: g.id, name: g.name.trim(), isGuest: true, coeff });
+        }
+      }
+
+      const totalCoeff = activePlayers.reduce((sum, p) => sum + p.coeff, 0);
+      const roundUp = !!window.appState.settings.roundUpThousand;
+
+      let surplus = 0;
+      const players = activePlayers.map(p => {
+        const rawAmount = totalCoeff > 0 ? (totalCost / totalCoeff) * p.coeff : 0;
+        let finalAmount = Math.round(rawAmount);
+        if (roundUp && finalAmount > 0) {
+          finalAmount = Math.ceil(finalAmount / 1000) * 1000;
+        }
+        surplus += (finalAmount - rawAmount);
+        return { ...p, rawAmount, finalAmount };
+      });
+
+      surplus = Math.round(surplus);
+
+      return {
+        courtCost,
+        shuttleCost,
+        otherCost,
+        totalCost,
+        totalCoeff,
+        surplus,
+        players
+      };
+    }
+
     function computeLedger() {
       const memberMap = {};
-
-      // Initialize for all registered members
       for (const m of window.appState.members) {
         memberMap[m.id] = {
           id: m.id,
@@ -456,7 +599,7 @@
           isGuest: false,
           totalCharged: 0,
           totalPaid: 0,
-          balance: 0, // > 0 means owes money; < 0 means overpaid/credit
+          balance: 0,
           sessionItems: [],
           betItems: [],
           paymentItems: []
@@ -465,7 +608,6 @@
 
       let totalSurplusFund = 0;
 
-      // 1. Process practice sessions (chronological)
       const sortedSessions = [...window.appState.sessions].sort((a, b) => a.date.localeCompare(b.date));
       for (const s of sortedSessions) {
         totalSurplusFund += Number(s.surplus) || 0;
@@ -494,7 +636,6 @@
         }
       }
 
-      // 2. Process Kèo Độ matches (chronological)
       const sortedBets = [...(window.appState.betMatches || [])].sort((a, b) => a.date.localeCompare(b.date));
       for (const b of sortedBets) {
         const losers = b.winnerTeam === 1 ? (b.team2 || []) : (b.team1 || []);
@@ -509,7 +650,6 @@
           totalSurplusFund += Number(b.stake) || 0;
         }
 
-        // Losing players get charged perLoser
         for (const l of losers) {
           if (!memberMap[l.id]) {
             memberMap[l.id] = {
@@ -529,12 +669,11 @@
             betId: b.id,
             date: b.date,
             label: `${modeLabel} - Thua ${winnerNames}${b.score ? ` (${b.score})` : ''}`,
-            amount: perLoser, // positive = debt added
+            amount: perLoser,
             isWin: false
           });
         }
 
-        // If payoutMode === 'winner', winning players get credited (reduces their debt)
         if (b.payoutMode === 'winner') {
           for (const w of winners) {
             if (!memberMap[w.id]) {
@@ -562,7 +701,6 @@
         }
       }
 
-      // 3. Process payments
       for (const pay of window.appState.payments) {
         if (!memberMap[pay.memberId]) {
           memberMap[pay.memberId] = {
@@ -588,1134 +726,864 @@
         return item;
       });
 
-      // Sort: highest debt first, then alphabetical
       list.sort((a, b) => {
         if (b.balance !== a.balance) return b.balance - a.balance;
         return a.name.localeCompare(b.name, 'vi');
       });
 
-      return {
-        membersLedger: list,
-        totalReceivable,
-        totalSurplusFund
-      };
+      return { membersLedger: list, totalReceivable, totalSurplusFund };
     }
 
-    // Toast notification
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const bg = type === 'success' ? 'bg-[#047857] text-white border-emerald-400' :
-                 type === 'warning' ? 'bg-amber-600 text-white border-amber-300' :
-                 type === 'error' ? 'bg-rose-600 text-white border-rose-300' :
-                 'bg-slate-800 text-white border-slate-600';
-      el.className = `${bg} border px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium text-center animate-fade-in`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
-      }, 2600);
-    }
-
-    // Custom Modal Helpers (Never use alert/confirm)
-    function openModal(innerHTML) {
-      const backdrop = document.getElementById('modalBackdrop');
-      const container = document.getElementById('modalContainer');
-      container.innerHTML = innerHTML;
-      backdrop.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      const backdrop = document.getElementById('modalBackdrop');
-      backdrop.classList.add('hidden');
-    }
-
-    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    });
-
-    // Safe Clipboard Copy for iFrame compatibility
-    function copyTextToClipboard(text, successMsg = "Đã sao chép vào bộ nhớ tạm!") {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (err) {
-        showToast("Không thể tự sao chép, vui lòng bôi đen copy thủ công.", "error");
-      }
-      document.body.removeChild(textarea);
-    }
-
-    // =========================================================================
-    // 4. ADMIN AUTHENTICATION LOGIC
-    // =========================================================================
-    function getEffectiveAdminPassword() {
-      const saved = window.appState.settings.adminPassword;
-      return saved && saved.trim() !== "" ? saved.trim() : "123456";
-    }
-
-    function handleAdminButtonClick() {
-      if (window.uiState.isAdmin) {
-        openModal(`
-          <div class="p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-emerald-950">Thoát quyền quản trị?</h3>
-              <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600">✕</button>
-            </div>
-            <p class="text-sm text-slate-600">Ứng dụng sẽ quay về <strong>Chế độ Chỉ xem</strong> để tránh thao tác nhầm khi chuyền tay điện thoại.</p>
-            <div class="grid grid-cols-2 gap-3 pt-2">
-              <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
-              <button onclick="logoutAdmin()" class="py-3 rounded-xl bg-[#059669] text-white font-semibold text-sm shadow-sm">Khóa lại ngay</button>
-            </div>
-          </div>
-        `);
-      } else {
-        const isDefaultPwd = !window.appState.settings.adminPassword;
-        openModal(`
-          <div class="p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-emerald-950">Đăng nhập Quản trị</h3>
-              <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600">✕</button>
-            </div>
-            <p class="text-xs text-slate-600">Nhập mật khẩu quản trị để mở khóa tính năng điểm danh, chốt sổ, gạch nợ và chỉnh sửa dữ liệu.</p>
-            ${isDefaultPwd ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">💡 Mật khẩu mặc định ban đầu là <strong>123456</strong>. Bạn có thể đổi mật khẩu mới trong tab <strong>Lịch sử & Cài đặt</strong>.</div>` : ''}
-            <div>
-              <label class="block text-xs font-semibold text-emerald-900 mb-1.5">Mật khẩu quản trị</label>
-              <input id="adminPwdInput" type="password" inputmode="numeric" placeholder="Nhập mật khẩu..." class="w-full px-4 py-3 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-[#059669] text-base" onkeydown="if(event.key==='Enter') submitAdminLogin()" />
-              <p id="adminPwdError" class="hidden text-xs text-rose-600 font-medium mt-1.5">Mật khẩu chưa chính xác!</p>
-            </div>
-            <div class="grid grid-cols-2 gap-3 pt-1">
-              <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Đóng</button>
-              <button onclick="submitAdminLogin()" class="py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-sm shadow-sm">Mở khóa</button>
-            </div>
-          </div>
-        `);
-        setTimeout(() => document.getElementById('adminPwdInput')?.focus(), 100);
-      }
-    }
-
-    function submitAdminLogin() {
-      const input = document.getElementById('adminPwdInput');
-      const errEl = document.getElementById('adminPwdError');
-      if (!input) return;
-      if (input.value.trim() === getEffectiveAdminPassword()) {
-        window.uiState.isAdmin = true;
-        sessionStorage.setItem(LOCAL_ADMIN_SESSION_KEY, 'true');
-        closeModal();
-        showToast("Đã mở khóa Chế độ Quản trị!", "success");
-        renderApp();
-      } else {
-        errEl?.classList.remove('hidden');
-        input.focus();
-      }
-    }
-
-    function logoutAdmin() {
-      window.uiState.isAdmin = false;
-      window.uiState.editingSessionId = null;
-      sessionStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
-      closeModal();
-      showToast("Đã khóa về Chế độ Chỉ xem.");
-      renderApp();
-    }
-
-    function requireAdmin() {
-      if (!window.uiState.isAdmin) {
-        handleAdminButtonClick();
-        return false;
-      }
-      return true;
-    }
-
-    // =========================================================================
-    // 5. NAVIGATION & MAIN RENDER DISPATCHER
-    // =========================================================================
     function switchTab(tabName) {
       window.uiState.activeTab = tabName;
-      renderApp();
+      window.renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderHeaderState() {
-      const clubNameEl = document.getElementById('headerClubName');
-      const btnLabel = document.getElementById('adminBtnLabel');
-      const btn = document.getElementById('adminToggleBtn');
+    function renderHeaderAndNav() {
+      const clubName = window.appState.settings.clubName || "CLB Cầu Lông Tổ 7 - La Khê";
+      document.getElementById('headerClubName').textContent = clubName;
+      document.title = clubName;
+
+      const isAdmin = window.uiState.isAdmin;
+      const adminBtn = document.getElementById('adminToggleBtn');
+      const adminLabel = document.getElementById('adminBtnLabel');
       const lockIcon = document.getElementById('lockIcon');
-      const banner = document.getElementById('adminActiveBanner');
 
-      if (clubNameEl) {
-        clubNameEl.textContent = window.appState.settings.clubName || DEFAULT_CLUB_NAME;
-      }
-
-      if (window.uiState.isAdmin) {
-        btnLabel.textContent = "Đang sửa";
-        btn.className = "shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 bg-amber-400 text-emerald-950 shadow-sm";
+      if (isAdmin) {
+        adminBtn.className = "shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 bg-amber-300 text-emerald-950 shadow-sm";
+        adminLabel.textContent = "Đang sửa";
         lockIcon.innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>`;
-        banner.classList.remove('hidden');
       } else {
-        btnLabel.textContent = "Quản trị";
-        btn.className = "shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-white/15 hover:bg-white/25 border border-white/25 text-white shadow-sm";
+        adminBtn.className = "shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-white/15 hover:bg-white/25 border border-white/25 text-white shadow-sm";
+        adminLabel.textContent = "Quản trị";
         lockIcon.innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>`;
-        banner.classList.add('hidden');
       }
 
-      // Highlight active bottom tab
-      ['session', 'bets', 'debts', 'members', 'settings'].forEach(t => {
-        const el = document.getElementById(`tabBtn-${t}`);
-        if (!el) return;
-        if (t === window.uiState.activeTab) {
-          el.className = "tab-btn flex flex-col items-center justify-center gap-1 text-[#059669] font-bold transition relative after:content-[''] after:absolute after:top-0 after:w-8 after:h-0.5 after:bg-[#059669] after:rounded-full";
+      const tabs = ['session', 'bets', 'debts', 'members', 'settings'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (!btn) return;
+        if (window.uiState.activeTab === t) {
+          btn.className = "tab-btn flex flex-col items-center justify-center gap-1 text-[#059669] font-bold bg-emerald-50/70 transition";
         } else {
-          el.className = "tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#059669] font-medium transition";
+          btn.className = "tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#059669] font-medium transition";
         }
       });
     }
 
-    function renderApp() {
-      renderHeaderState();
-      const main = document.getElementById('appMain');
-      if (!main) return;
-
-      const tab = window.uiState.activeTab;
-      if (tab === 'session') {
-        main.innerHTML = renderSessionTab();
-      } else if (tab === 'bets') {
-        main.innerHTML = renderBetsTab();
-      } else if (tab === 'debts') {
-        main.innerHTML = renderDebtsTab();
-      } else if (tab === 'members') {
-        main.innerHTML = renderMembersTab();
-      } else if (tab === 'settings') {
-        main.innerHTML = renderSettingsTab();
-      }
-    }
-
-    // =========================================================================
-    // 6B. TAB 2: KÈO ĐỘ (ĐÁNH ĐƠN & ĐÁNH ĐÔI - MẶC ĐỊNH 50.000Đ)
-    // =========================================================================
-    function resolveBetPlayer(selectVal, customVal) {
-      if (selectVal === '__custom__') {
-        const name = (customVal || '').trim();
-        if (!name) return null;
-        return { id: 'guest_' + name.toLowerCase().replace(/\s+/g, '_'), name, isGuest: true };
-      }
-      if (!selectVal) return null;
-      const m = window.appState.members.find(x => x.id === selectVal);
-      if (!m) return null;
-      return { id: m.id, name: m.name, isGuest: false };
-    }
-
-    function getDraftBetCalculation() {
-      const dbet = window.uiState.draftBet;
-      const isSingles = dbet.mode === 'singles';
-      const stake = parseFormattedNumber(dbet.stake) || 0;
-
-      const t1p1 = resolveBetPlayer(dbet.t1p1, dbet.t1p1Custom);
-      const t1p2 = isSingles ? null : resolveBetPlayer(dbet.t1p2, dbet.t1p2Custom);
-      const t2p1 = resolveBetPlayer(dbet.t2p1, dbet.t2p1Custom);
-      const t2p2 = isSingles ? null : resolveBetPlayer(dbet.t2p2, dbet.t2p2Custom);
-
-      const team1 = [t1p1, t1p2].filter(Boolean);
-      const team2 = [t2p1, t2p2].filter(Boolean);
-
-      const losers = dbet.winnerTeam === 1 ? team2 : team1;
-      const winners = dbet.winnerTeam === 1 ? team1 : team2;
-
-      // Đánh đơn: thua mất trọn 50.000đ (không chia)
-      // Đánh đôi: thua mất 50.000đ chia đều cho 2 người đội thua (25.000đ/người)
-      const divisorLoser = isSingles ? 1 : 2;
-      const perLoserAmount = Math.round(stake / divisorLoser);
-      const perWinnerAmount = Math.round(stake / divisorLoser);
-
-      return {
-        isSingles,
-        stake,
-        team1,
-        team2,
-        winners,
-        losers,
-        perLoserAmount,
-        perWinnerAmount
-      };
-    }
-
-    function renderPlayerSelectBox(slotKey, customKey, placeholderLabel) {
-      const dbet = window.uiState.draftBet;
-      const curVal = dbet[slotKey] || '';
-      const customVal = dbet[customKey] || '';
-      const members = window.appState.members;
-
+    function renderReadOnlyBanner() {
+      if (window.uiState.isAdmin) return "";
       return `
-        <div class="space-y-1.5">
-          <select onchange="updateDraftBetField('${slotKey}', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm font-medium text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]">
-            <option value="">-- ${placeholderLabel} --</option>
-            ${members.map(m => `<option value="${m.id}" ${curVal === m.id ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('')}
-            <option value="__custom__" ${curVal === '__custom__' ? 'selected' : ''}>+ Nhập tên khách ngoài...</option>
-          </select>
-          ${curVal === '__custom__' ? `
-            <input type="text" value="${escapeHTML(customVal)}" oninput="updateDraftBetText('${customKey}', this.value)" placeholder="Gõ tên khách..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-          ` : ''}
+        <div class="mb-3.5 px-3.5 py-2.5 rounded-2xl bg-white border border-emerald-200 flex items-center justify-between gap-2 shadow-2xs">
+          <div class="flex items-center gap-2 text-xs text-emerald-900">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#047857] font-bold">CHỈ XEM</span>
+            <span>Bấm <strong>Quản trị</strong> để nhập liệu & chốt sổ.</span>
+          </div>
+          <button onclick="handleAdminButtonClick()" class="text-xs font-bold text-[#059669] underline shrink-0">Mở khóa</button>
         </div>
       `;
     }
 
-    function renderBetsTab() {
+    function renderSessionTab() {
+      const d = window.uiState.draftSession;
       const isAdmin = window.uiState.isAdmin;
-      const dbet = window.uiState.draftBet;
-      const betCalc = getDraftBetCalculation();
-      const matches = [...(window.appState.betMatches || [])].sort((a, b) => b.date.localeCompare(a.date));
+      const breakdown = calculateDraftBreakdown();
+      const courts = window.appState.courts;
+      const members = window.appState.members;
+      const checkedCount = breakdown.players.length;
+      const editingSession = window.uiState.editingSessionId
+        ? window.appState.sessions.find(s => s.id === window.uiState.editingSessionId)
+        : null;
 
       return `
         <div class="space-y-3.5 animate-fade-in">
-          <!-- Header Banner -->
-          <div class="bg-gradient-to-br from-[#047857] to-[#059669] text-white rounded-2xl p-4 shadow-md">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base font-extrabold flex items-center gap-1.5">🏆 Sàn Kèo Độ CLB</h2>
-                <p class="text-xs text-emerald-100 mt-0.5">Đánh đơn thua trọn 50k • Đánh đôi chia đều 2 người đội thua</p>
+          ${renderReadOnlyBanner()}
+
+          ${editingSession ? `
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2">
+              <div class="text-xs text-amber-900">
+                <strong>Đang sửa buổi chốt sổ:</strong> ${escapeHTML(formatDateVN(editingSession.date))} - ${escapeHTML(editingSession.courtName || "Sân")}
               </div>
-              <div class="text-right">
-                <div class="text-[11px] text-emerald-100">Tổng số trận</div>
-                <div class="text-xl font-extrabold">${matches.length}</div>
+              <button onclick="cancelEditSession()" class="px-2.5 py-1 rounded-lg bg-amber-200 text-amber-950 text-xs font-bold">Hủy sửa</button>
+            </div>
+          ` : ''}
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                Thông tin buổi tập
+              </h2>
+              ${isAdmin && (checkedCount > 0 || d.courtCost || d.shuttleQty || d.otherCost) ? `
+                <button onclick="resetDraftSession()" class="text-xs font-semibold text-rose-600 hover:underline">Làm mới form</button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Ngày tập</label>
+                <input type="date" value="${escapeHTML(d.date)}" ${!isAdmin ? 'disabled' : ''} onchange="updateDraftField('date', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-sm font-medium text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:opacity-70" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Sân tập</label>
+                ${courts.length > 0 ? `
+                  <select ${!isAdmin ? 'disabled' : ''} onchange="handleCourtSelect(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-sm font-medium text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:opacity-70 mb-1.5">
+                    <option value="">-- Chọn sân đã lưu --</option>
+                    ${courts.map(c => `<option value="${escapeHTML(c.id)}" ${d.selectedCourtId === c.id ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
+                  </select>
+                ` : ''}
+                <input type="text" placeholder="Nhập tên sân (VD: Sân 1 - Nhà thi đấu)" value="${escapeHTML(d.courtName)}" ${!isAdmin ? 'disabled' : ''} oninput="updateDraftField('courtName', this.value)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:opacity-70" />
               </div>
             </div>
-            ${matches.length > 0 ? `
-              <button onclick="copyZaloBetsReport()" class="mt-3 w-full py-2 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-xs active:scale-[0.99] transition">
-                📋 Sao chép kết quả Kèo Độ gửi Zalo
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                  <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                  Điểm danh (${checkedCount} người)
+                </h2>
+                <p class="text-[11px] text-slate-500">Tổng hệ số: <strong class="text-emerald-800">${breakdown.totalCoeff.toFixed(1).replace(/\.0$/, '')}</strong></p>
+              </div>
+              ${isAdmin ? `
+                <div class="flex items-center gap-1.5">
+                  <button onclick="selectAllAttendance(true)" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-semibold">Chọn hết</button>
+                  <button onclick="selectAllAttendance(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold">Bỏ chọn</button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${members.length === 0 ? `
+              <div class="text-center py-6 px-3 rounded-2xl bg-emerald-50/60 border border-dashed border-emerald-200">
+                <p class="text-sm font-semibold text-emerald-900">Chưa có thành viên nào</p>
+                <p class="text-xs text-slate-500 mt-1">Vào tab <strong>Thành viên</strong> để thêm người hoặc bấm <strong>+ Khách vãng lai</strong> bên dưới.</p>
+              </div>
+            ` : `
+              <div class="divide-y divide-emerald-50 max-h-80 overflow-y-auto pr-0.5">
+                ${members.map(m => {
+                  const att = d.attendance[m.id] || { checked: false, coeff: m.defaultCoeff ?? 1 };
+                  const checked = !!att.checked;
+                  const coeffVal = att.coeff ?? (m.defaultCoeff ?? 1);
+                  return `
+                    <div class="py-2 flex items-center justify-between gap-2 ${checked ? 'bg-emerald-50/70 -mx-2 px-2 rounded-xl' : ''}">
+                      <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="toggleMemberAttendance('${escapeHTML(m.id)}')" class="flex-1 flex items-center gap-3 text-left min-h-[40px] disabled:cursor-default">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center border transition shrink-0 ${checked ? 'bg-[#059669] border-[#059669] text-white' : 'bg-white border-emerald-300 text-transparent'}">
+                          ✓
+                        </span>
+                        <span class="text-sm font-semibold ${checked ? 'text-emerald-950' : 'text-slate-700'} truncate">${escapeHTML(m.name)}</span>
+                      </button>
+
+                      <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-[11px] text-slate-400">Hệ số</span>
+                        <input type="number" step="0.1" min="0.1" value="${escapeHTML(coeffVal)}" ${!isAdmin ? 'disabled' : ''} onchange="updateMemberDraftCoeff('${escapeHTML(m.id)}', this.value)" class="w-16 px-2 py-1.5 rounded-lg border border-emerald-200 text-center text-xs font-bold text-emerald-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50" />
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            ${d.guests.length > 0 ? `
+              <div class="pt-2 border-t border-emerald-100 space-y-2">
+                <div class="text-xs font-bold text-[#047857]">Khách vãng lai (${d.guests.length})</div>
+                ${d.guests.map(g => `
+                  <div class="flex items-center gap-2 bg-emerald-50/60 p-2 rounded-xl border border-emerald-100">
+                    <input type="text" placeholder="Tên khách..." value="${escapeHTML(g.name)}" ${!isAdmin ? 'disabled' : ''} oninput="updateGuestField('${escapeHTML(g.id)}', 'name', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-semibold text-emerald-950" />
+                    <input type="number" step="0.1" min="0.1" value="${escapeHTML(g.coeff)}" ${!isAdmin ? 'disabled' : ''} onchange="updateGuestField('${escapeHTML(g.id)}', 'coeff', this.value)" class="w-16 px-2 py-1.5 rounded-lg border border-emerald-200 bg-white text-center text-xs font-bold text-emerald-900" title="Hệ số" />
+                    ${isAdmin ? `
+                      <button onclick="removeGuest('${escapeHTML(g.id)}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg text-xs font-bold">✕</button>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${isAdmin ? `
+              <button type="button" onclick="addGuestToDraft()" class="w-full py-2.5 rounded-xl border border-dashed border-[#059669] text-[#059669] hover:bg-emerald-50 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+                <span>+ Thêm khách vãng lai</span>
               </button>
             ` : ''}
           </div>
 
-          ${isAdmin ? `
-            <!-- Admin: New Kèo Độ Form -->
-            <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-emerald-950">Ghi nhận trận Kèo Độ mới</h3>
-                <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-[#047857] font-semibold">Admin</span>
-              </div>
-
-              <!-- Mode Switcher: Đánh đôi vs Đánh đơn -->
-              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-50 border border-emerald-200">
-                <button type="button" onclick="updateDraftBetField('mode', 'doubles')" class="py-2.5 rounded-lg text-xs font-bold transition ${dbet.mode === 'doubles' ? 'bg-[#059669] text-white shadow-xs' : 'text-emerald-900 hover:bg-white/60'}">
-                  👥 Đánh Đôi (2 vs 2)
-                </button>
-                <button type="button" onclick="updateDraftBetField('mode', 'singles')" class="py-2.5 rounded-lg text-xs font-bold transition ${dbet.mode === 'singles' ? 'bg-[#059669] text-white shadow-xs' : 'text-emerald-900 hover:bg-white/60'}">
-                  👤 Đánh Đơn (1 vs 1)
-                </button>
-              </div>
-
-              <!-- Date & Stake -->
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày đấu</label>
-                  <input type="date" value="${escapeHTML(dbet.date)}" onchange="updateDraftBetField('date', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Mức độ cả đội (VNĐ)</label>
-                  <input type="text" inputmode="numeric" value="${escapeHTML(dbet.stake)}" oninput="handleBetStakeInput(this)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-sm font-extrabold text-[#047857] focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-                </div>
-              </div>
-
-              <!-- Teams Setup -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Team 1 -->
-                <div class="p-3 rounded-xl border-2 transition ${dbet.winnerTeam === 1 ? 'border-[#059669] bg-emerald-50/60' : 'border-slate-200 bg-slate-50/50'} space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-emerald-950">ĐỘI 1</span>
-                    <button type="button" onclick="updateDraftBetField('winnerTeam', 1)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${dbet.winnerTeam === 1 ? 'bg-[#059669] text-white' : 'bg-white border border-slate-300 text-slate-600'}">
-                      ${dbet.winnerTeam === 1 ? '👑 Đội 1 Thắng' : 'Chọn Thắng'}
-                    </button>
-                  </div>
-                  ${renderPlayerSelectBox('t1p1', 't1p1Custom', dbet.mode === 'singles' ? 'Chọn VĐV Đội 1' : 'Chọn Người 1 (Đội 1)')}
-                  ${dbet.mode === 'doubles' ? renderPlayerSelectBox('t1p2', 't1p2Custom', 'Chọn Người 2 (Đội 1)') : ''}
-                </div>
-
-                <!-- Team 2 -->
-                <div class="p-3 rounded-xl border-2 transition ${dbet.winnerTeam === 2 ? 'border-[#059669] bg-emerald-50/60' : 'border-slate-200 bg-slate-50/50'} space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-emerald-950">ĐỘI 2</span>
-                    <button type="button" onclick="updateDraftBetField('winnerTeam', 2)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${dbet.winnerTeam === 2 ? 'bg-[#059669] text-white' : 'bg-white border border-slate-300 text-slate-600'}">
-                      ${dbet.winnerTeam === 2 ? '👑 Đội 2 Thắng' : 'Chọn Thắng'}
-                    </button>
-                  </div>
-                  ${renderPlayerSelectBox('t2p1', 't2p1Custom', dbet.mode === 'singles' ? 'Chọn VĐV Đội 2' : 'Chọn Người 1 (Đội 2)')}
-                  ${dbet.mode === 'doubles' ? renderPlayerSelectBox('t2p2', 't2p2Custom', 'Chọn Người 2 (Đội 2)') : ''}
-                </div>
-              </div>
-
-              <!-- Optional Score & Payout Destination -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tỷ số trận (tùy chọn)</label>
-                  <input type="text" value="${escapeHTML(dbet.score)}" oninput="updateDraftBetText('score', this.value)" placeholder="VD: 21 - 18" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tiền thua xử lý thế nào?</label>
-                  <select onchange="updateDraftBetField('payoutMode', this.value)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-semibold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]">
-                    <option value="fund" ${dbet.payoutMode === 'fund' ? 'selected' : ''}>Đóng vào Quỹ CLB (Ghi nợ đội thua)</option>
-                    <option value="winner" ${dbet.payoutMode === 'winner' ? 'selected' : ''}>Cộng cho đội thắng (Trừ công nợ)</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Live Penalty Preview -->
-              <div id="betPreviewBox" class="p-3 rounded-xl bg-rose-50/80 border border-rose-200 text-xs space-y-1">
-                ${renderBetPreviewInner(betCalc)}
-              </div>
-
-              <button type="button" onclick="saveNewBetMatch()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#047857] to-[#059669] hover:opacity-95 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
-                ✅ Chốt Kèo Độ & Cập nhật Công nợ
-              </button>
-            </div>
-          ` : ''}
-
-          <!-- History of Kèo Độ Matches -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-emerald-950">Lịch sử các trận Kèo Độ</h3>
-              <span class="text-[11px] text-slate-500">${matches.length} trận</span>
-            </div>
-
-            ${matches.length === 0 ? `
-              <div class="py-8 text-center text-xs text-slate-500 space-y-1">
-                <p>Chưa có trận Kèo Độ nào được ghi nhận.</p>
-                ${!isAdmin ? `<p>Mở khóa <strong>Quản trị</strong> để nhập kết quả trận đấu.</p>` : ''}
-              </div>
-            ` : `
-              <div class="space-y-2.5">
-                ${matches.map(m => {
-                  const t1Names = (m.team1 || []).map(p => p.name).join(' & ');
-                  const t2Names = (m.team2 || []).map(p => p.name).join(' & ');
-                  const losers = m.winnerTeam === 1 ? (m.team2 || []) : (m.team1 || []);
-                  return `
-                    <div class="p-3 rounded-xl border border-emerald-100 bg-emerald-50/40 space-y-2">
-                      <div class="flex items-center justify-between text-[11px] text-slate-500">
-                        <div class="flex items-center gap-1.5">
-                          <span class="px-2 py-0.5 rounded-md font-bold ${m.mode === 'singles' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-[#047857]'}">
-                            ${m.mode === 'singles' ? 'Đánh Đơn' : 'Đánh Đôi'}
-                          </span>
-                          <span>${formatDateVN(m.date)}</span>
-                        </div>
-                        <span class="font-bold text-rose-600">Kèo ${formatVND(m.stake)}</span>
-                      </div>
-
-                      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">
-                        <div class="p-2 rounded-lg ${m.winnerTeam === 1 ? 'bg-emerald-100/90 border border-[#059669] font-bold text-emerald-950' : 'bg-white border border-slate-200 text-slate-600'}">
-                          ${m.winnerTeam === 1 ? '👑 ' : ''}${escapeHTML(t1Names)}
-                        </div>
-                        <div class="font-extrabold text-slate-500 text-center px-1">
-                          ${m.score ? escapeHTML(m.score) : 'VS'}
-                        </div>
-                        <div class="p-2 rounded-lg text-right ${m.winnerTeam === 2 ? 'bg-emerald-100/90 border border-[#059669] font-bold text-emerald-950' : 'bg-white border border-slate-200 text-slate-600'}">
-                          ${m.winnerTeam === 2 ? '👑 ' : ''}${escapeHTML(t2Names)}
-                        </div>
-                      </div>
-
-                      <div class="flex items-center justify-between pt-1 text-[11px]">
-                        <div class="text-rose-700 font-medium">
-                          Thua: ${losers.map(l => `${escapeHTML(l.name)} (-${formatVND(m.perLoserAmount)})`).join(', ')}
-                          <span class="text-slate-400">• ${m.payoutMode === 'winner' ? 'Trả đội thắng' : 'Vào Quỹ CLB'}</span>
-                        </div>
-                        ${isAdmin ? `
-                          <button onclick="confirmDeleteBetMatch('${m.id}')" class="text-rose-600 font-bold hover:underline px-1.5 py-0.5">Xóa</button>
-                        ` : ''}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderBetPreviewInner(betCalc) {
-      const loserText = betCalc.losers.length > 0
-        ? betCalc.losers.map(l => `<strong>${escapeHTML(l.name)}</strong> (-${formatVND(betCalc.perLoserAmount)})`).join(' & ')
-        : '<span class="text-slate-500">Chưa chọn đủ người đội thua</span>';
-      return `
-        <div class="font-bold text-rose-800">
-          ${betCalc.isSingles ? '⚡ Luật Đánh Đơn: Người thua chịu trọn 100% mức độ' : '⚡ Luật Đánh Đôi: Chia đều 50/50 cho 2 người đội thua'}
-        </div>
-        <div class="text-rose-700">
-          Đội thua (Đội ${betCalc.winnerTeam === 1 ? '2' : '1'}): ${loserText}
-        </div>
-      `;
-    }
-
-    function updateDraftBetField(field, val) {
-      window.uiState.draftBet[field] = val;
-      renderApp();
-    }
-
-    function updateDraftBetText(field, val) {
-      window.uiState.draftBet[field] = val;
-      const previewEl = document.getElementById('betPreviewBox');
-      if (previewEl) {
-        previewEl.innerHTML = renderBetPreviewInner(getDraftBetCalculation());
-      }
-    }
-
-    function handleBetStakeInput(el) {
-      const formatted = formatNumberInput(el.value);
-      el.value = formatted;
-      window.uiState.draftBet.stake = formatted;
-      const previewEl = document.getElementById('betPreviewBox');
-      if (previewEl) {
-        previewEl.innerHTML = renderBetPreviewInner(getDraftBetCalculation());
-      }
-    }
-
-    async function saveNewBetMatch() {
-      if (!requireAdmin()) return;
-      const dbet = window.uiState.draftBet;
-      const calc = getDraftBetCalculation();
-      const expectedPerTeam = calc.isSingles ? 1 : 2;
-
-      if (calc.team1.length < expectedPerTeam || calc.team2.length < expectedPerTeam) {
-        showToast(calc.isSingles ? "Vui lòng chọn đủ 1 người mỗi bên!" : "Vui lòng chọn đủ 2 người mỗi đội!", "warning");
-        return;
-      }
-
-      // Check duplicate players in the same match
-      const allPlayers = [...calc.team1, ...calc.team2];
-      const uniqueIds = new Set(allPlayers.map(p => p.id));
-      if (uniqueIds.size < allPlayers.length) {
-        showToast("Một người không thể đứng ở cả 2 vị trí trong cùng trận!", "warning");
-        return;
-      }
-
-      if (calc.stake <= 0) {
-        showToast("Vui lòng nhập mức tiền kèo lớn hơn 0!", "warning");
-        return;
-      }
-
-      const newMatch = {
-        id: generateId("bet"),
-        date: dbet.date || new Date().toISOString().slice(0, 10),
-        mode: dbet.mode,
-        stake: calc.stake,
-        payoutMode: dbet.payoutMode,
-        team1: calc.team1,
-        team2: calc.team2,
-        winnerTeam: dbet.winnerTeam,
-        score: (dbet.score || '').trim(),
-        perLoserAmount: calc.perLoserAmount,
-        perWinnerAmount: calc.perWinnerAmount
-      };
-
-      if (!Array.isArray(window.appState.betMatches)) {
-        window.appState.betMatches = [];
-      }
-      window.appState.betMatches.unshift(newMatch);
-
-      // Reset player selections while keeping mode & default 50.000 stake
-      window.uiState.draftBet = {
-        ...dbet,
-        t1p1: '',
-        t1p1Custom: '',
-        t1p2: '',
-        t1p2Custom: '',
-        t2p1: '',
-        t2p1Custom: '',
-        t2p2: '',
-        t2p2Custom: '',
-        score: ''
-      };
-
-      await window.persistAppState("Đã chốt Kèo Độ & cập nhật công nợ!");
-    }
-
-    function confirmDeleteBetMatch(betId) {
-      if (!requireAdmin()) return;
-      openModal(`
-        <div class="p-5 space-y-4">
-          <h3 class="text-base font-bold text-rose-700">Xóa trận Kèo Độ này?</h3>
-          <p class="text-xs text-slate-600">Tiền phạt và công nợ liên quan đến trận này sẽ được hoàn lại tự động.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold">Hủy</button>
-            <button onclick="executeDeleteBetMatch('${betId}')" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Xóa trận</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function executeDeleteBetMatch(betId) {
-      window.appState.betMatches = (window.appState.betMatches || []).filter(b => b.id !== betId);
-      closeModal();
-      await window.persistAppState("Đã xóa trận Kèo Độ.");
-    }
-
-    function copyZaloBetsReport() {
-      const matches = [...(window.appState.betMatches || [])].sort((a, b) => b.date.localeCompare(a.date));
-      if (matches.length === 0) {
-        showToast("Chưa có trận Kèo Độ nào để sao chép!", "info");
-        return;
-      }
-      const clubName = window.appState.settings.clubName || DEFAULT_CLUB_NAME;
-      const lines = [];
-      lines.push(`🏆 KẾT QUẢ KÈO ĐỘ - ${clubName.toUpperCase()}`);
-      lines.push(`------------------------`);
-      matches.slice(0, 15).forEach((m, idx) => {
-        const t1 = (m.team1 || []).map(p => p.name).join(' & ');
-        const t2 = (m.team2 || []).map(p => p.name).join(' & ');
-        const losers = m.winnerTeam === 1 ? (m.team2 || []) : (m.team1 || []);
-        const winBadge1 = m.winnerTeam === 1 ? '👑 ' : '';
-        const winBadge2 = m.winnerTeam === 2 ? '👑 ' : '';
-        lines.push(`${idx + 1}. [${formatDateVN(m.date)} - ${m.mode === 'singles' ? 'Đơn' : 'Đôi'}] ${winBadge1}${t1} vs ${winBadge2}${t2}${m.score ? ` (${m.score})` : ''}`);
-        lines.push(`   👉 Thua: ${losers.map(l => `${l.name} (-${formatVND(m.perLoserAmount)})`).join(', ')}`);
-      });
-      copyTextToClipboard(lines.join("\n"), "Đã sao chép kết quả Kèo Độ! Hãy dán vào Zalo.");
-    }
-
-        if (latest) {
-          return `
-            <div class="space-y-3.5 animate-fade-in">
-              <div class="bg-gradient-to-br from-[#047857] to-[#059669] text-white rounded-2xl p-4 shadow-md">
-                <div class="flex items-center justify-between text-xs text-emerald-100 mb-1">
-                  <span>Buổi tập gần nhất</span>
-                  <span class="px-2 py-0.5 rounded-full bg-white/15 font-medium">${formatDateVN(latest.date)}</span>
-                </div>
-                <div class="text-lg font-bold">${escapeHTML(latest.courtName || "Sân cầu lông CLB")}</div>
-                <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/15 text-xs">
-                  <div>
-                    <div class="text-emerald-100 text-[11px]">Tổng chi</div>
-                    <div class="font-bold text-sm mt-0.5">${formatVND(latest.totalCost)}</div>
-                  </div>
-                  <div>
-                    <div class="text-emerald-100 text-[11px]">Số người</div>
-                    <div class="font-bold text-sm mt-0.5">${(latest.participants || []).length} người</div>
-                  </div>
-                  <div>
-                    <div class="text-emerald-100 text-[11px]">Dư vào quỹ</div>
-                    <div class="font-bold text-sm mt-0.5">+${formatVND(latest.surplus || 0)}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-bold text-emerald-950">Chi tiết chia tiền buổi này</h3>
-                  <span class="text-[11px] text-slate-500">Chế độ Chỉ xem</span>
-                </div>
-                <div class="text-xs text-slate-600 bg-emerald-50/70 rounded-xl p-2.5 space-y-1">
-                  <div class="flex justify-between"><span>Tiền sân:</span><span class="font-semibold">${formatVND(latest.courtCost)}</span></div>
-                  <div class="flex justify-between"><span>Tiền cầu (${latest.shuttleQty || 0} quả × ${formatVND(latest.shuttlePrice || 0)}):</span><span class="font-semibold">${formatVND((latest.shuttleQty || 0) * (latest.shuttlePrice || 0))}</span></div>
-                  ${latest.otherCost ? `<div class="flex justify-between"><span>Chi phí khác:</span><span class="font-semibold">${formatVND(latest.otherCost)}</span></div>` : ''}
-                </div>
-                <div class="divide-y divide-emerald-50">
-                  ${(latest.participants || []).map(p => `
-                    <div class="py-2.5 flex items-center justify-between text-sm">
-                      <div>
-                        <span class="font-semibold text-emerald-950">${escapeHTML(p.name)}</span>
-                        ${p.isGuest ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Khách</span>` : ''}
-                        <span class="block text-[11px] text-slate-500">Hệ số: ${p.coeff}</span>
-                      </div>
-                      <div class="font-bold text-[#059669]">${formatVND(p.finalAmount)}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="text-center text-xs text-slate-500 pt-1">
-                Xem đầy đủ các buổi trước tại tab <strong>Lịch sử & Cài đặt</strong> hoặc công nợ từng người tại tab <strong>Công nợ</strong>.
-              </div>
-            </div>
-          `;
-        }
-      }
-
-      // ADMIN MODE: Full Interactive Session Builder
-      const d = window.uiState.draftSession;
-      const calc = calculateDraftBreakdown();
-      const isEditing = !!window.uiState.editingSessionId;
-
-      return `
-        <div class="space-y-3.5 animate-fade-in">
-          ${isEditing ? `
-            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div class="text-xs text-amber-900">
-                <strong>Đang sửa buổi tập đã chốt</strong> (${formatDateVN(d.date)})
-              </div>
-              <button onclick="cancelEditSession()" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-amber-900">Hủy sửa</button>
-            </div>
-          ` : ''}
-
-          <!-- 1. Thông tin ngày & sân -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-            <h2 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-[#059669] text-white text-xs flex items-center justify-center font-bold">1</span>
-              Thông tin buổi tập
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+              <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+              Chi phí buổi tập (VNĐ)
             </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Tiền thuê sân</label>
+              <input type="text" inputmode="numeric" placeholder="0" value="${escapeHTML(d.courtCost)}" ${!isAdmin ? 'disabled' : ''} oninput="handleMoneyInput('draftSession', 'courtCost', this)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày tập</label>
-                <input type="date" value="${escapeHTML(d.date)}" onchange="updateDraftField('date', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Số quả cầu dùng</label>
+                <input type="number" min="0" step="1" placeholder="0" value="${escapeHTML(d.shuttleQty)}" ${!isAdmin ? 'disabled' : ''} oninput="updateDraftField('shuttleQty', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Sân cầu lông</label>
-                ${courts.length > 0 ? `
-                  <select onchange="handleSelectCourtPreset(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-sm font-medium mb-1.5 focus:outline-none focus:ring-2 focus:ring-[#059669]">
-                    <option value="">-- Chọn từ danh sách sân hoặc nhập dưới --</option>
-                    ${courts.map(c => `<option value="${escapeHTML(c.name)}" ${d.courtName === c.name ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
-                  </select>
-                ` : ''}
-                <input type="text" value="${escapeHTML(d.courtName)}" oninput="updateDraftField('courtName', this.value)" placeholder="Gõ tên sân (VD: Sân La Khê...)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Đơn giá / quả</label>
+                <input type="text" inputmode="numeric" placeholder="0" value="${escapeHTML(d.shuttlePrice)}" ${!isAdmin ? 'disabled' : ''} oninput="handleMoneyInput('draftSession', 'shuttlePrice', this)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50" />
               </div>
+            </div>
+
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/80 text-xs">
+              <span class="text-emerald-900 font-medium">Thành tiền cầu (${Number(d.shuttleQty) || 0} quả):</span>
+              <strong class="text-[#047857] text-sm">${formatVND(breakdown.shuttleCost)}</strong>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Chi phí khác (nước, phụ phí...)</label>
+              <input type="text" inputmode="numeric" placeholder="0" value="${escapeHTML(d.otherCost)}" ${!isAdmin ? 'disabled' : ''} oninput="handleMoneyInput('draftSession', 'otherCost', this)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50" />
             </div>
           </div>
 
-          <!-- 2. Điểm danh thành viên & khách vãng lai -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
+          <div class="bg-gradient-to-br from-[#047857] to-[#059669] text-white rounded-2xl p-4 shadow-md space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-[#059669] text-white text-xs flex items-center justify-center font-bold">2</span>
-                Điểm danh (${calc.participants.length} người)
-              </h2>
-              ${members.length > 0 ? `
-                <button onclick="toggleSelectAllMembers()" class="text-xs font-semibold text-[#059669] hover:underline px-2 py-1">
-                  Chọn / Bỏ tất cả
-                </button>
-              ` : ''}
+              <div>
+                <div class="text-xs text-emerald-100">Tổng chi phí buổi tập</div>
+                <div class="text-2xl font-extrabold tracking-tight">${formatVND(breakdown.totalCost)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-emerald-100">Tiền dư vào Quỹ</div>
+                <div class="text-sm font-bold text-amber-200">+${formatVND(breakdown.surplus)}</div>
+              </div>
             </div>
 
-            ${members.length === 0 && d.guests.length === 0 ? `
-              <div class="p-4 rounded-xl bg-emerald-50/70 border border-dashed border-emerald-300 text-center space-y-2">
-                <p class="text-xs text-slate-600">Chưa có thành viên cố định nào trong danh sách CLB.</p>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <button onclick="switchTab('members')" class="px-3 py-2 rounded-xl bg-[#059669] text-white text-xs font-semibold">+ Thêm thành viên CLB</button>
-                  <button onclick="openAddGuestModal()" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-[#059669] text-xs font-semibold">+ Thêm khách vãng lai</button>
-                </div>
-              </div>
-            ` : `
-              <div class="space-y-2">
-                ${members.map(m => {
-                  const att = d.attendance[m.id] || { checked: false, coeff: m.defaultCoeff ?? 1 };
-                  return `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${att.checked ? 'bg-emerald-50/90 border-[#059669]' : 'bg-white border-slate-200'}">
-                      <button type="button" onclick="toggleMemberAttendance('${m.id}')" class="flex items-center gap-3 flex-1 text-left py-0.5">
-                        <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition shrink-0 ${att.checked ? 'bg-[#059669] border-[#059669] text-white' : 'border-slate-300 bg-white'}">
-                          ${att.checked ? '✓' : ''}
-                        </div>
-                        <span class="text-sm font-semibold ${att.checked ? 'text-emerald-950' : 'text-slate-700'}">${escapeHTML(m.name)}</span>
-                      </button>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-[11px] text-slate-500">Hệ số:</span>
-                        <input type="number" step="0.1" min="0.1" value="${att.coeff}" onchange="updateMemberSessionCoeff('${m.id}', this.value)" class="w-16 px-2 py-1.5 text-center text-xs font-bold rounded-lg border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-
-                <!-- Guest list in current session -->
-                ${d.guests.map(g => `
-                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border bg-amber-50/60 border-amber-300">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold shrink-0">Khách</span>
-                      <span class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(g.name)}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="text-[11px] text-slate-500">Hệ số:</span>
-                      <input type="number" step="0.1" min="0.1" value="${g.coeff}" onchange="updateGuestCoeff('${g.id}', this.value)" class="w-14 px-1.5 py-1.5 text-center text-xs font-bold rounded-lg border border-amber-300 bg-white" />
-                      <button onclick="removeDraftGuest('${g.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg text-xs font-bold" title="Xóa khách">✕</button>
-                    </div>
+            ${breakdown.players.length > 0 ? `
+              <div class="bg-white/10 backdrop-blur-xs rounded-xl p-2.5 space-y-1.5 border border-white/15">
+                <div class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Dự kiến chia từng người ${window.appState.settings.roundUpThousand ? '(Làm tròn nghìn)' : ''}</div>
+                ${breakdown.players.map(p => `
+                  <div class="flex items-center justify-between text-xs py-1 border-b border-white/10 last:border-none">
+                    <span class="font-medium truncate pr-2">${escapeHTML(p.name)} <span class="text-emerald-200 text-[11px]">(x${p.coeff})</span></span>
+                    <span class="font-bold text-white shrink-0">${formatVND(p.finalAmount)}</span>
                   </div>
                 `).join('')}
               </div>
-
-              <button onclick="openAddGuestModal()" class="w-full py-2.5 rounded-xl border border-dashed border-[#059669] text-[#059669] hover:bg-emerald-50 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <span>+ Thêm khách vãng lai</span>
-              </button>
+            ` : `
+              <div class="text-xs text-emerald-100 bg-white/10 rounded-xl p-2.5 text-center">
+                Chọn người điểm danh và nhập chi phí để xem bảng chia tiền.
+              </div>
             `}
-          </div>
 
-          <!-- 3. Nhập chi phí buổi tập -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-            <h2 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-[#059669] text-white text-xs flex items-center justify-center font-bold">3</span>
-              Chi phí buổi tập
-            </h2>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tiền thuê sân (VNĐ)</label>
-              <input type="text" inputmode="numeric" value="${escapeHTML(d.courtCost)}" oninput="handleMoneyInput(this, 'courtCost')" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Số quả cầu</label>
-                <input type="number" inputmode="numeric" min="0" value="${escapeHTML(d.shuttleQty)}" oninput="updateDraftFieldAndCalc('shuttleQty', this.value)" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Đơn giá 1 quả (VNĐ)</label>
-                <input type="text" inputmode="numeric" value="${escapeHTML(d.shuttlePrice)}" oninput="handleMoneyInput(this, 'shuttlePrice')" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Chi phí khác (Nước, phụ phí...)</label>
-              <input type="text" inputmode="numeric" value="${escapeHTML(d.otherCost)}" oninput="handleMoneyInput(this, 'otherCost')" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-            </div>
-
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-              <span class="text-xs font-semibold text-emerald-900">Tổng chi phí buổi tập:</span>
-              <span id="liveTotalCost" class="text-base font-extrabold text-[#047857]">${formatVND(calc.totalCost)}</span>
-            </div>
-          </div>
-
-          <!-- 4. Bảng xem trước chia tiền & Chốt sổ -->
-          <div id="liveBreakdownCard" class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-            ${renderDraftBreakdownInner(calc)}
+            ${isAdmin ? `
+              <button type="button" onclick="finalizeSession()" class="w-full py-3.5 rounded-xl bg-white text-[#047857] hover:bg-emerald-50 font-extrabold text-sm shadow-sm transition active:scale-[0.99]">
+                ${editingSession ? '💾 Cập nhật buổi tập & Đồng bộ' : '✅ Chốt sổ buổi tập & Đồng bộ'}
+              </button>
+            ` : ''}
           </div>
         </div>
       `;
     }
 
-    function renderDraftBreakdownInner(calc) {
-      const isEditing = !!window.uiState.editingSessionId;
-      return `
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-[#059669] text-white text-xs flex items-center justify-center font-bold">4</span>
-            Bảng chia tiền dự kiến
-          </h2>
-          <span class="text-[11px] font-medium text-slate-500">Tổng hệ số: ${Number(calc.totalCoeff.toFixed(2))}</span>
-        </div>
-
-        ${calc.participants.length === 0 ? `
-          <p class="text-xs text-slate-500 text-center py-3">Hãy tick chọn người tham gia ở mục 2 để tính tiền tự động.</p>
-        ` : `
-          <div class="divide-y divide-emerald-50 max-h-64 overflow-y-auto">
-            ${calc.participants.map(p => `
-              <div class="py-2 flex items-center justify-between text-xs sm:text-sm">
-                <div>
-                  <span class="font-semibold text-slate-800">${escapeHTML(p.name)}</span>
-                  <span class="text-[11px] text-slate-400 ml-1">(HS: ${p.coeff})</span>
-                </div>
-                <div class="text-right">
-                  <div class="font-bold text-[#059669]">${formatVND(p.finalAmount)}</div>
-                  ${p.finalAmount !== p.rawAmount ? `<div class="text-[10px] text-slate-400">Gốc: ${formatVND(p.rawAmount)}</div>` : ''}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1 text-xs">
-            <div class="flex justify-between text-slate-700">
-              <span>Tổng thu dự kiến (${calc.participants.length} người):</span>
-              <span class="font-bold">${formatVND(calc.totalCollected)}</span>
-            </div>
-            <div class="flex justify-between text-[#047857]">
-              <span>Tiền lẻ làm tròn vào Quỹ dư CLB:</span>
-              <span class="font-bold">+${formatVND(calc.surplus)}</span>
-            </div>
-          </div>
-        `}
-
-        <button onclick="commitCurrentSession()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#047857] to-[#059669] hover:opacity-95 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
-          ${isEditing ? '💾 Cập nhật & Đồng bộ Buổi tập' : '✅ Chốt sổ buổi tập & Đồng bộ'}
-        </button>
-      `;
+    function updateDraftField(field, value) {
+      if (!requireAdmin()) return;
+      window.uiState.draftSession[field] = value;
+      window.renderApp();
     }
 
-    // Draft Session Handlers
-    function updateDraftField(field, val) {
-      window.uiState.draftSession[field] = val;
-    }
-
-    function updateDraftFieldAndCalc(field, val) {
-      window.uiState.draftSession[field] = val;
-      refreshLiveCalculationUI();
-    }
-
-    function handleSelectCourtPreset(courtName) {
-      if (courtName) {
-        window.uiState.draftSession.courtName = courtName;
-        renderApp();
+    function handleMoneyInput(targetObj, field, inputEl) {
+      if (!requireAdmin()) {
+        inputEl.value = "";
+        return;
+      }
+      const formatted = formatNumberInput(inputEl.value);
+      inputEl.value = formatted;
+      if (targetObj === 'draftSession') {
+        window.uiState.draftSession[field] = formatted;
+        window.renderApp();
+      } else if (targetObj === 'draftBet') {
+        window.uiState.draftBet[field] = formatted;
+        window.renderApp();
       }
     }
 
-    function handleMoneyInput(el, field) {
-      const formatted = formatNumberInput(el.value);
-      el.value = formatted;
-      window.uiState.draftSession[field] = formatted;
-      refreshLiveCalculationUI();
-    }
-
-    function refreshLiveCalculationUI() {
-      const calc = calculateDraftBreakdown();
-      const totalEl = document.getElementById('liveTotalCost');
-      const cardEl = document.getElementById('liveBreakdownCard');
-      if (totalEl) totalEl.textContent = formatVND(calc.totalCost);
-      if (cardEl) cardEl.innerHTML = renderDraftBreakdownInner(calc);
+    function handleCourtSelect(courtId) {
+      if (!requireAdmin()) return;
+      const d = window.uiState.draftSession;
+      d.selectedCourtId = courtId;
+      const found = window.appState.courts.find(c => c.id === courtId);
+      if (found) d.courtName = found.name;
+      window.renderApp();
     }
 
     function toggleMemberAttendance(memberId) {
-      const m = window.appState.members.find(x => x.id === memberId);
-      if (!m) return;
-      const cur = window.uiState.draftSession.attendance[memberId];
-      if (cur && cur.checked) {
-        window.uiState.draftSession.attendance[memberId] = { ...cur, checked: false };
-      } else {
-        window.uiState.draftSession.attendance[memberId] = {
-          checked: true,
-          coeff: cur ? cur.coeff : (m.defaultCoeff ?? 1)
-        };
-      }
-      renderApp();
+      if (!requireAdmin()) return;
+      const member = window.appState.members.find(m => m.id === memberId);
+      if (!member) return;
+      const cur = window.uiState.draftSession.attendance[memberId] || {
+        checked: false,
+        coeff: member.defaultCoeff ?? 1
+      };
+      window.uiState.draftSession.attendance[memberId] = {
+        checked: !cur.checked,
+        coeff: cur.coeff
+      };
+      window.renderApp();
     }
 
-    function toggleSelectAllMembers() {
-      const members = window.appState.members;
-      const allChecked = members.every(m => window.uiState.draftSession.attendance[m.id]?.checked);
-      for (const m of members) {
-        const curCoeff = window.uiState.draftSession.attendance[m.id]?.coeff ?? m.defaultCoeff ?? 1;
+    function selectAllAttendance(checked) {
+      if (!requireAdmin()) return;
+      for (const m of window.appState.members) {
+        const cur = window.uiState.draftSession.attendance[m.id] || { coeff: m.defaultCoeff ?? 1 };
         window.uiState.draftSession.attendance[m.id] = {
-          checked: !allChecked,
-          coeff: curCoeff
+          checked,
+          coeff: cur.coeff
         };
       }
-      renderApp();
+      window.renderApp();
     }
 
-    function updateMemberSessionCoeff(memberId, val) {
-      const num = parseFloat(val);
-      if (!window.uiState.draftSession.attendance[memberId]) {
-        window.uiState.draftSession.attendance[memberId] = { checked: true, coeff: num > 0 ? num : 1 };
-      } else {
-        window.uiState.draftSession.attendance[memberId].coeff = num > 0 ? num : 1;
-      }
-      refreshLiveCalculationUI();
+    function updateMemberDraftCoeff(memberId, val) {
+      if (!requireAdmin()) return;
+      const coeff = Math.max(0.1, Number(val) || 1);
+      const member = window.appState.members.find(m => m.id === memberId);
+      const cur = window.uiState.draftSession.attendance[memberId] || {
+        checked: false,
+        coeff: member?.defaultCoeff ?? 1
+      };
+      cur.coeff = coeff;
+      window.uiState.draftSession.attendance[memberId] = cur;
+      window.renderApp();
     }
 
-    function openAddGuestModal() {
-      openModal(`
-        <div class="p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-emerald-950">Thêm khách vãng lai</h3>
-            <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên khách vãng lai</label>
-            <input id="guestNameInput" type="text" placeholder="Nhập tên khách..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Hệ số chia tiền (mặc định 1)</label>
-            <input id="guestCoeffInput" type="number" step="0.1" min="0.1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-          </div>
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Hủy</button>
-            <button onclick="confirmAddGuest()" class="py-3 rounded-xl bg-[#059669] text-white text-xs font-bold">Thêm vào buổi</button>
-          </div>
-        </div>
-      `);
-      setTimeout(() => document.getElementById('guestNameInput')?.focus(), 100);
-    }
-
-    function confirmAddGuest() {
-      const name = document.getElementById('guestNameInput')?.value.trim();
-      const coeff = parseFloat(document.getElementById('guestCoeffInput')?.value) || 1;
-      if (!name) {
-        showToast("Vui lòng nhập tên khách vãng lai!", "warning");
-        return;
-      }
+    function addGuestToDraft() {
+      if (!requireAdmin()) return;
       window.uiState.draftSession.guests.push({
         id: generateId("guest"),
-        name,
-        coeff: coeff > 0 ? coeff : 1
+        name: "",
+        coeff: 1
       });
-      closeModal();
-      renderApp();
+      window.renderApp();
     }
 
-    function updateGuestCoeff(guestId, val) {
-      const g = window.uiState.draftSession.guests.find(x => x.id === guestId);
-      if (g) {
-        const num = parseFloat(val);
-        g.coeff = num > 0 ? num : 1;
-        refreshLiveCalculationUI();
+    function updateGuestField(guestId, field, val) {
+      if (!requireAdmin()) return;
+      const g = window.uiState.draftSession.guests.find(item => item.id === guestId);
+      if (!g) return;
+      if (field === 'coeff') {
+        g.coeff = Math.max(0.1, Number(val) || 1);
+      } else {
+        g.name = val;
       }
+      window.renderApp();
     }
 
-    function removeDraftGuest(guestId) {
-      window.uiState.draftSession.guests = window.uiState.draftSession.guests.filter(x => x.id !== guestId);
-      renderApp();
+    function removeGuest(guestId) {
+      if (!requireAdmin()) return;
+      window.uiState.draftSession.guests = window.uiState.draftSession.guests.filter(g => g.id !== guestId);
+      window.renderApp();
     }
 
-    async function commitCurrentSession() {
+    function resetDraftSession() {
+      if (!requireAdmin()) return;
+      const defaultPrice = window.appState.settings.defaultShuttlePrice > 0
+        ? Number(window.appState.settings.defaultShuttlePrice).toLocaleString('vi-VN')
+        : "";
+      window.uiState.draftSession = {
+        date: new Date().toISOString().slice(0, 10),
+        courtName: "",
+        selectedCourtId: "",
+        attendance: {},
+        guests: [],
+        courtCost: "",
+        shuttleQty: "",
+        shuttlePrice: defaultPrice,
+        otherCost: ""
+      };
+      window.uiState.editingSessionId = null;
+      window.renderApp();
+    }
+
+    function cancelEditSession() {
+      resetDraftSession();
+      window.showToast("Đã hủy chế độ sửa buổi tập.");
+    }
+
+    async function finalizeSession() {
       if (!requireAdmin()) return;
       const d = window.uiState.draftSession;
-      const calc = calculateDraftBreakdown();
+      const breakdown = calculateDraftBreakdown();
 
-      if (calc.participants.length === 0) {
-        showToast("Vui lòng chọn ít nhất 1 người tham gia!", "warning");
+      if (!d.date) {
+        window.showToast("Vui lòng chọn ngày tập!", "warning");
         return;
       }
-      if (calc.totalCost <= 0) {
-        showToast("Vui lòng nhập chi phí tiền sân hoặc tiền cầu!", "warning");
+      if (breakdown.players.length === 0) {
+        window.showToast("Vui lòng chọn ít nhất 1 người tham gia buổi tập!", "warning");
+        return;
+      }
+      if (breakdown.totalCost <= 0) {
+        window.showToast("Vui lòng nhập chi phí buổi tập (tiền sân hoặc tiền cầu)!", "warning");
         return;
       }
 
       const sessionObj = {
         id: window.uiState.editingSessionId || generateId("sess"),
-        date: d.date || new Date().toISOString().slice(0, 10),
-        courtName: d.courtName.trim() || "Sân cầu lông",
-        courtCost: calc.courtCost,
-        shuttleQty: calc.shuttleQty,
-        shuttlePrice: calc.shuttlePrice,
-        otherCost: calc.otherCost,
-        totalCost: calc.totalCost,
-        surplus: calc.surplus,
-        participants: calc.participants
+        date: d.date,
+        courtName: (d.courtName || "").trim() || "Sân tập",
+        courtCost: breakdown.courtCost,
+        shuttleQty: Math.max(0, Number(d.shuttleQty) || 0),
+        shuttlePrice: parseFormattedNumber(d.shuttlePrice),
+        otherCost: breakdown.otherCost,
+        totalCost: breakdown.totalCost,
+        surplus: breakdown.surplus,
+        participants: breakdown.players
       };
 
       if (window.uiState.editingSessionId) {
         const idx = window.appState.sessions.findIndex(s => s.id === window.uiState.editingSessionId);
         if (idx !== -1) {
           window.appState.sessions[idx] = sessionObj;
+        } else {
+          window.appState.sessions.unshift(sessionObj);
         }
         window.uiState.editingSessionId = null;
+        resetDraftSession();
+        await window.persistAppState("Đã cập nhật buổi tập & đồng bộ công nợ!");
       } else {
         window.appState.sessions.unshift(sessionObj);
+        resetDraftSession();
+        await window.persistAppState("Đã chốt sổ buổi tập & đồng bộ!");
+      }
+    }
+
+    function startEditSession(sessionId) {
+      if (!requireAdmin()) return;
+      const s = window.appState.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+
+      const attendance = {};
+      const guests = [];
+      for (const p of (s.participants || [])) {
+        if (p.isGuest) {
+          guests.push({ id: p.id, name: p.name, coeff: p.coeff });
+        } else {
+          attendance[p.id] = { checked: true, coeff: p.coeff };
+        }
       }
 
-      // Reset draft form cleanly
+      window.uiState.editingSessionId = s.id;
       window.uiState.draftSession = {
-        date: new Date().toISOString().slice(0, 10),
-        courtName: "",
+        date: s.date,
+        courtName: s.courtName || "",
         selectedCourtId: "",
-        attendance: {},
-        guests: [],
-        courtCost: "",
-        shuttleQty: "",
-        shuttlePrice: window.appState.settings.defaultShuttlePrice > 0 ? formatNumberInput(window.appState.settings.defaultShuttlePrice) : "",
-        otherCost: ""
+        attendance,
+        guests,
+        courtCost: s.courtCost ? Number(s.courtCost).toLocaleString('vi-VN') : "",
+        shuttleQty: s.shuttleQty ? String(s.shuttleQty) : "",
+        shuttlePrice: s.shuttlePrice ? Number(s.shuttlePrice).toLocaleString('vi-VN') : "",
+        otherCost: s.otherCost ? Number(s.otherCost).toLocaleString('vi-VN') : ""
       };
-
-      await window.persistAppState("Đã chốt sổ buổi tập!");
-      switchTab('debts');
+      window.uiState.activeTab = 'session';
+      window.renderApp();
+      window.showToast("Đã nạp buổi tập để chỉnh sửa.");
     }
 
-    function cancelEditSession() {
-      window.uiState.editingSessionId = null;
-      window.uiState.draftSession = {
-        date: new Date().toISOString().slice(0, 10),
-        courtName: "",
-        selectedCourtId: "",
-        attendance: {},
-        guests: [],
-        courtCost: "",
-        shuttleQty: "",
-        shuttlePrice: window.appState.settings.defaultShuttlePrice > 0 ? formatNumberInput(window.appState.settings.defaultShuttlePrice) : "",
-        otherCost: ""
-      };
-      renderApp();
+    function deleteSession(sessionId) {
+      if (!requireAdmin()) return;
+      const s = window.appState.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="text-lg font-bold text-emerald-950">Xóa buổi tập đã chốt?</h3>
+          <p class="text-sm text-slate-600">Buổi <strong>${escapeHTML(formatDateVN(s.date))} - ${escapeHTML(s.courtName)}</strong> (${formatVND(s.totalCost)}) sẽ bị xóa và tự tính lại công nợ toàn CLB.</p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="confirmDeleteSession('${escapeHTML(s.id)}')" class="py-3 rounded-xl bg-rose-600 text-white font-semibold text-sm">Xóa buổi tập</button>
+          </div>
+        </div>
+      `);
     }
 
-    // =========================================================================
-    // 7. TAB 2: CÔNG NỢ & THANH TOÁN
-    // =========================================================================
-    function renderDebtsTab() {
+    async function confirmDeleteSession(sessionId) {
+      closeModal();
+      window.appState.sessions = window.appState.sessions.filter(s => s.id !== sessionId);
+      await window.persistAppState("Đã xóa buổi tập & cập nhật công nợ!");
+    }
+
+    function getPlayerOptionsHTML(selectedVal, customVal, idPrefix) {
+      const members = window.appState.members;
+      return `
+        <select ${!window.uiState.isAdmin ? 'disabled' : ''} onchange="updateBetPlayerSelect('${idPrefix}', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm font-semibold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669] disabled:bg-slate-50">
+          <option value="">-- Chọn người chơi --</option>
+          ${members.map(m => `<option value="${escapeHTML(m.id)}" ${selectedVal === m.id ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('')}
+          <option value="__custom__" ${selectedVal === '__custom__' ? 'selected' : ''}>+ Nhập tên ngoài / khách...</option>
+        </select>
+        ${selectedVal === '__custom__' ? `
+          <input type="text" placeholder="Nhập tên người chơi..." value="${escapeHTML(customVal)}" ${!window.uiState.isAdmin ? 'disabled' : ''} oninput="updateBetCustomName('${idPrefix}', this.value)" class="mt-1.5 w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-xs sm:text-sm font-semibold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+        ` : ''}
+      `;
+    }
+
+    function resolveBetPlayer(slotPrefix) {
+      const b = window.uiState.draftBet;
+      const sel = b[slotPrefix];
+      if (!sel) return null;
+      if (sel === '__custom__') {
+        const name = (b[slotPrefix + 'Custom'] || '').trim();
+        if (!name) return null;
+        return { id: 'guest_' + name.toLowerCase().replace(/\s+/g, '_'), name, isGuest: true };
+      }
+      const m = window.appState.members.find(item => item.id === sel);
+      if (!m) return null;
+      return { id: m.id, name: m.name, isGuest: false };
+    }
+
+    function renderBetsTab() {
+      const b = window.uiState.draftBet;
       const isAdmin = window.uiState.isAdmin;
-      const { membersLedger, totalReceivable, totalSurplusFund } = computeLedger();
+      const stakeNum = parseFormattedNumber(b.stake);
+      const isDoubles = b.mode === 'doubles';
+      const loserCount = isDoubles ? 2 : 1;
+      const perLoser = stakeNum > 0 ? Math.round(stakeNum / loserCount) : 0;
+      const perWinner = stakeNum > 0 ? Math.round(stakeNum / loserCount) : 0;
+      const matches = window.appState.betMatches || [];
 
       return `
         <div class="space-y-3.5 animate-fade-in">
-          <!-- Summary Emerald Card -->
-          <div class="bg-gradient-to-br from-[#047857] to-[#059669] text-white rounded-2xl p-4 shadow-md">
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-white/10 rounded-xl p-3 border border-white/15">
-                <div class="text-[11px] text-emerald-100">Tổng nợ cần thu</div>
-                <div class="text-lg sm:text-xl font-extrabold mt-0.5">${formatVND(totalReceivable)}</div>
-              </div>
-              <div class="bg-white/10 rounded-xl p-3 border border-white/15">
-                <div class="text-[11px] text-emerald-100">Số dư Quỹ CLB</div>
-                <div class="text-lg sm:text-xl font-extrabold mt-0.5">${formatVND(totalSurplusFund)}</div>
+          ${renderReadOnlyBanner()}
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                Ghi nhận Kèo Độ
+              </h2>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-[#047857] text-[11px] font-bold">
+                ${isDoubles ? 'Đôi: Chia 2 đội thua' : 'Đơn: Không chia'}
+              </span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1.5">Hình thức thi đấu</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="setBetMode('doubles')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${isDoubles ? 'bg-[#059669] text-white border-[#059669] shadow-2xs' : 'bg-emerald-50/50 text-emerald-900 border-emerald-200'}">
+                  🏸 Đánh Đôi (2 vs 2)
+                </button>
+                <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="setBetMode('singles')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${!isDoubles ? 'bg-[#059669] text-white border-[#059669] shadow-2xs' : 'bg-emerald-50/50 text-emerald-900 border-emerald-200'}">
+                  🎯 Đánh Đơn (1 vs 1)
+                </button>
               </div>
             </div>
-            <button onclick="copyZaloDebtReport()" class="mt-3 w-full py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5">
-              <span>📋 Sao chép tin nhắn báo nợ gửi Zalo</span>
-            </button>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Ngày đấu</label>
+                <input type="date" value="${escapeHTML(b.date)}" ${!isAdmin ? 'disabled' : ''} onchange="updateBetField('date', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 text-xs sm:text-sm font-medium text-emerald-950" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Tiền kèo bên thua (VNĐ)</label>
+                <input type="text" inputmode="numeric" value="${escapeHTML(b.stake)}" ${!isAdmin ? 'disabled' : ''} oninput="handleMoneyInput('draftBet', 'stake', this)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm font-extrabold text-[#047857]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1.5">Tiền thua kèo tính vào đâu?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="updateBetField('payoutMode', 'fund')" class="py-2 px-3 rounded-xl border text-xs font-semibold text-left transition ${b.payoutMode === 'fund' ? 'bg-emerald-100/90 border-[#059669] text-emerald-950 font-bold' : 'bg-white border-emerald-200 text-slate-600'}">
+                  💰 Vào Quỹ CLB
+                </button>
+                <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="updateBetField('payoutMode', 'winner')" class="py-2 px-3 rounded-xl border text-xs font-semibold text-left transition ${b.payoutMode === 'winner' ? 'bg-emerald-100/90 border-[#059669] text-emerald-950 font-bold' : 'bg-white border-emerald-200 text-slate-600'}">
+                  🏆 Trừ nợ cho đội thắng
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div class="p-3 rounded-2xl border ${b.winnerTeam === 1 ? 'bg-emerald-50/90 border-[#059669]' : 'bg-slate-50/70 border-slate-200'} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-950">ĐỘI 1</span>
+                  <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="updateBetField('winnerTeam', 1)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${b.winnerTeam === 1 ? 'bg-[#059669] text-white' : 'bg-white border border-slate-300 text-slate-600'}">
+                    ${b.winnerTeam === 1 ? '🏆 ĐỘI THẮNG' : 'Chọn thắng'}
+                  </button>
+                </div>
+                ${getPlayerOptionsHTML(b.t1p1, b.t1p1Custom, 't1p1')}
+                ${isDoubles ? getPlayerOptionsHTML(b.t1p2, b.t1p2Custom, 't1p2') : ''}
+              </div>
+
+              <div class="p-3 rounded-2xl border ${b.winnerTeam === 2 ? 'bg-emerald-50/90 border-[#059669]' : 'bg-slate-50/70 border-slate-200'} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-950">ĐỘI 2</span>
+                  <button type="button" ${!isAdmin ? 'disabled' : ''} onclick="updateBetField('winnerTeam', 2)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${b.winnerTeam === 2 ? 'bg-[#059669] text-white' : 'bg-white border border-slate-300 text-slate-600'}">
+                    ${b.winnerTeam === 2 ? '🏆 ĐỘI THẮNG' : 'Chọn thắng'}
+                  </button>
+                </div>
+                ${getPlayerOptionsHTML(b.t2p1, b.t2p1Custom, 't2p1')}
+                ${isDoubles ? getPlayerOptionsHTML(b.t2p2, b.t2p2Custom, 't2p2') : ''}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Tỉ số / ghi chú (không bắt buộc)</label>
+              <input type="text" placeholder="VD: 21-18, 21-19..." value="${escapeHTML(b.score)}" ${!isAdmin ? 'disabled' : ''} oninput="updateBetField('score', this.value)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs sm:text-sm text-emerald-950" />
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="text-emerald-900 font-medium">Tổng tiền bên thua:</span>
+                <strong class="text-rose-600">${formatVND(stakeNum)}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-emerald-900 font-medium">Mỗi người đội thua chịu (${isDoubles ? 'chia 2' : 'không chia'}):</span>
+                <strong class="text-rose-600">${formatVND(perLoser)} / người</strong>
+              </div>
+              ${b.payoutMode === 'winner' ? `
+                <div class="flex justify-between">
+                  <span class="text-emerald-900 font-medium">Mỗi người đội thắng được trừ nợ:</span>
+                  <strong class="text-[#047857]">-${formatVND(perWinner)} / người</strong>
+                </div>
+              ` : ''}
+            </div>
+
+            ${isAdmin ? `
+              <button type="button" onclick="saveBetMatch()" class="w-full py-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm shadow-sm transition active:scale-[0.99]">
+                🏸 Chốt Kèo Độ & Cập nhật Công nợ
+              </button>
+            ` : ''}
           </div>
 
-          <!-- Member Debt List -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-emerald-950">Chi tiết công nợ thành viên</h2>
-              <span class="text-[11px] text-slate-500">Chạm tên để xem buổi</span>
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-emerald-950 text-sm">Lịch sử Kèo Độ (${matches.length})</h3>
+              ${matches.length > 0 ? `
+                <button onclick="copyAllBetsReport()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-bold">
+                  📋 Copy gửi Zalo
+                </button>
+              ` : ''}
             </div>
 
-            ${membersLedger.length === 0 ? `
-              <div class="py-8 text-center text-xs text-slate-500 space-y-1">
-                <p>Chưa có dữ liệu công nợ nào.</p>
-                <p>Hãy tạo buổi tập đầu tiên để hệ thống tự động tổng hợp.</p>
-              </div>
+            ${matches.length === 0 ? `
+              <p class="text-xs text-slate-500 text-center py-4">Chưa có trận kèo độ nào được ghi nhận.</p>
             ` : `
-              <div class="divide-y divide-emerald-50">
-                ${membersLedger.map(m => {
-                  const isExpanded = window.uiState.expandedDebtMemberId === m.id;
-                  const owes = m.balance > 0;
-                  const credit = m.balance < 0;
+              <div class="space-y-2.5">
+                ${matches.map(m => {
+                  const winners = m.winnerTeam === 1 ? m.team1 : m.team2;
+                  const losers = m.winnerTeam === 1 ? m.team2 : m.team1;
                   return `
-                    <div class="py-2.5">
-                      <div onclick="toggleDebtExpand('${m.id}')" class="flex items-center justify-between gap-2 cursor-pointer py-1">
-                        <div class="min-w-0">
-                          <div class="font-bold text-sm text-emerald-950 truncate">${escapeHTML(m.name)}</div>
-                          <div class="text-[11px] text-slate-500">${m.sessionItems.length} buổi tập${m.betItems.length > 0 ? ` • ${m.betItems.length} kèo độ` : ''} • Đã đóng ${formatVND(m.totalPaid)}</div>
-                        </div>
-                        <div class="text-right shrink-0 flex items-center gap-2">
-                          <div>
-                            <div class="text-sm font-extrabold ${owes ? 'text-rose-600' : credit ? 'text-[#059669]' : 'text-slate-500'}">
-                              ${owes ? `Nợ ${formatVND(m.balance)}` : credit ? `Dư ${formatVND(Math.abs(m.balance))}` : 'Đã đủ (0đ)'}
-                            </div>
-                          </div>
-                          <span class="text-xs text-slate-400">${isExpanded ? '▲' : '▼'}</span>
+                    <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 text-xs space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-emerald-950">${escapeHTML(formatDateVN(m.date))} • ${m.mode === 'singles' ? 'Đánh Đơn' : 'Đánh Đôi'}</span>
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-[#047857]">${formatVND(m.stake)}</span>
+                          ${isAdmin ? `
+                            <button onclick="deleteBetMatch('${escapeHTML(m.id)}')" class="text-rose-500 font-bold px-1">✕</button>
+                          ` : ''}
                         </div>
                       </div>
+                      <div class="text-emerald-900">🏆 Thắng: <strong>${escapeHTML(winners.map(p => p.name).join(' & '))}</strong> ${m.score ? `<span class="text-slate-500">(${escapeHTML(m.score)})</span>` : ''}</div>
+                      <div class="text-rose-700">😅 Thua: <strong>${escapeHTML(losers.map(p => p.name).join(' & '))}</strong> — <span class="font-semibold">${formatVND(m.perLoserAmount)}/người</span> (${m.payoutMode === 'fund' ? 'Vào Quỹ' : 'Trừ nợ đội thắng'})</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function setBetMode(mode) {
+      if (!requireAdmin()) return;
+      window.uiState.draftBet.mode = mode;
+      if (mode === 'singles') {
+        window.uiState.draftBet.t1p2 = '';
+        window.uiState.draftBet.t1p2Custom = '';
+        window.uiState.draftBet.t2p2 = '';
+        window.uiState.draftBet.t2p2Custom = '';
+      }
+      window.renderApp();
+    }
+
+    function updateBetField(field, val) {
+      if (!requireAdmin()) return;
+      window.uiState.draftBet[field] = val;
+      window.renderApp();
+    }
+
+    function updateBetPlayerSelect(slotPrefix, val) {
+      if (!requireAdmin()) return;
+      window.uiState.draftBet[slotPrefix] = val;
+      if (val !== '__custom__') window.uiState.draftBet[slotPrefix + 'Custom'] = '';
+      window.renderApp();
+    }
+
+    function updateBetCustomName(slotPrefix, val) {
+      if (!requireAdmin()) return;
+      window.uiState.draftBet[slotPrefix + 'Custom'] = val;
+    }
+
+    async function saveBetMatch() {
+      if (!requireAdmin()) return;
+      const b = window.uiState.draftBet;
+      const stake = parseFormattedNumber(b.stake);
+      if (stake <= 0) {
+        window.showToast("Vui lòng nhập số tiền kèo lớn hơn 0!", "warning");
+        return;
+      }
+
+      const isDoubles = b.mode === 'doubles';
+      const t1p1 = resolveBetPlayer('t1p1');
+      const t1p2 = isDoubles ? resolveBetPlayer('t1p2') : null;
+      const t2p1 = resolveBetPlayer('t2p1');
+      const t2p2 = isDoubles ? resolveBetPlayer('t2p2') : null;
+
+      if (!t1p1 || !t2p1 || (isDoubles && (!t1p2 || !t2p2))) {
+        window.showToast(isDoubles ? "Vui lòng chọn đủ 2 người cho cả Đội 1 và Đội 2!" : "Vui lòng chọn đủ người chơi cho cả 2 bên!", "warning");
+        return;
+      }
+
+      const team1 = isDoubles ? [t1p1, t1p2] : [t1p1];
+      const team2 = isDoubles ? [t2p1, t2p2] : [t2p1];
+      const loserCount = isDoubles ? 2 : 1;
+      const perLoserAmount = Math.round(stake / loserCount);
+      const perWinnerAmount = Math.round(stake / loserCount);
+
+      const matchObj = {
+        id: generateId("bet"),
+        date: b.date || new Date().toISOString().slice(0, 10),
+        mode: b.mode,
+        stake,
+        payoutMode: b.payoutMode,
+        team1,
+        team2,
+        winnerTeam: Number(b.winnerTeam) === 2 ? 2 : 1,
+        score: (b.score || '').trim(),
+        perLoserAmount,
+        perWinnerAmount
+      };
+
+      if (!Array.isArray(window.appState.betMatches)) window.appState.betMatches = [];
+      window.appState.betMatches.unshift(matchObj);
+
+      window.uiState.draftBet.t1p1 = '';
+      window.uiState.draftBet.t1p1Custom = '';
+      window.uiState.draftBet.t1p2 = '';
+      window.uiState.draftBet.t1p2Custom = '';
+      window.uiState.draftBet.t2p1 = '';
+      window.uiState.draftBet.t2p1Custom = '';
+      window.uiState.draftBet.t2p2 = '';
+      window.uiState.draftBet.t2p2Custom = '';
+      window.uiState.draftBet.score = '';
+
+      await window.persistAppState("Đã chốt Kèo Độ & cập nhật công nợ!");
+    }
+
+    async function deleteBetMatch(betId) {
+      if (!requireAdmin()) return;
+      window.appState.betMatches = (window.appState.betMatches || []).filter(m => m.id !== betId);
+      await window.persistAppState("Đã xóa trận Kèo Độ & cập nhật lại công nợ!");
+    }
+
+    function copyAllBetsReport() {
+      const clubName = window.appState.settings.clubName || "CLB Cầu Lông Tổ 7 - La Khê";
+      const matches = window.appState.betMatches || [];
+      if (matches.length === 0) return;
+
+      const lines = [`🏸 KẾT QUẢ KÈO ĐỘ - ${clubName.toUpperCase()}`, "--------------------------------"];
+      matches.slice(0, 15).forEach((m, idx) => {
+        const winners = (m.winnerTeam === 1 ? m.team1 : m.team2).map(p => p.name).join(' & ');
+        const losers = (m.winnerTeam === 1 ? m.team2 : m.team1).map(p => p.name).join(' & ');
+        lines.push(`${idx + 1}. [${formatDateVN(m.date)}] ${m.mode === 'singles' ? 'Đơn' : 'Đôi'} - Kèo ${formatVND(m.stake)}`);
+        lines.push(`   🏆 Thắng: ${winners}${m.score ? ` (${m.score})` : ''}`);
+        lines.push(`   😅 Thua: ${losers} -> ${formatVND(m.perLoserAmount)}/người`);
+      });
+
+      copyTextToClipboard(lines.join("
+"), "Đã sao chép kết quả Kèo Độ để gửi Zalo!");
+    }
+
+    function renderDebtsTab() {
+      const { membersLedger, totalReceivable, totalSurplusFund } = computeLedger();
+      const isAdmin = window.uiState.isAdmin;
+      const expandedId = window.uiState.expandedDebtMemberId;
+
+      return `
+        <div class="space-y-3.5 animate-fade-in">
+          ${renderReadOnlyBanner()}
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-gradient-to-br from-[#047857] to-[#059669] text-white rounded-2xl p-3.5 shadow-sm">
+              <div class="text-[11px] text-emerald-100 font-medium">Tổng công nợ cần thu</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-1">${formatVND(totalReceivable)}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-2xs">
+              <div class="text-[11px] text-emerald-800 font-semibold">Số dư Quỹ CLB</div>
+              <div class="text-lg sm:text-xl font-extrabold text-[#047857] mt-1">${formatVND(totalSurplusFund)}</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="copyDebtReportZalo()" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-emerald-50 text-[#047857] border border-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition active:scale-[0.99]">
+            <span>📋 Sao chép tin nhắn báo nợ (Dán Zalo)</span>
+          </button>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-2.5">
+            <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+              <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+              Chi tiết công nợ từng người
+            </h2>
+
+            ${membersLedger.length === 0 ? `
+              <p class="text-xs text-slate-500 text-center py-4">Chưa có dữ liệu công nợ.</p>
+            ` : `
+              <div class="divide-y divide-emerald-50">
+                ${membersLedger.map(item => {
+                  const isExpanded = expandedId === item.id;
+                  const balColor = item.balance > 0 ? 'text-rose-600' : (item.balance < 0 ? 'text-[#059669]' : 'text-slate-500');
+                  const statusText = item.balance > 0 ? `Nợ ${formatVND(item.balance)}` :
+                                     item.balance < 0 ? `Dư ${formatVND(Math.abs(item.balance))}` : 'Đã xong';
+                  return `
+                    <div class="py-2.5">
+                      <button type="button" onclick="toggleDebtExpand('${escapeHTML(item.id)}')" class="w-full flex items-center justify-between gap-2 text-left py-1">
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-emerald-950 truncate">${escapeHTML(item.name)}</div>
+                          <div class="text-[11px] text-slate-500">Tổng phát sinh: ${formatVND(Math.max(0, item.totalCharged))} • Đã đóng: ${formatVND(item.totalPaid)}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="text-xs sm:text-sm font-extrabold ${balColor}">${statusText}</span>
+                          <span class="text-slate-400 text-xs">${isExpanded ? '▲' : '▼'}</span>
+                        </div>
+                      </button>
 
                       ${isExpanded ? `
-                        <div class="mt-2 p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 space-y-2.5 text-xs animate-fade-in">
-                          <div class="font-semibold text-emerald-900">Lịch sử các buổi đã đánh:</div>
-                          ${m.sessionItems.length === 0 ? `<p class="text-slate-500">Chưa có buổi nào.</p>` : `
+                        <div class="mt-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-2 text-xs animate-fade-in">
+                          ${item.sessionItems.length > 0 ? `
                             <div class="space-y-1">
-                              ${m.sessionItems.map(si => `
+                              <div class="font-bold text-emerald-900">Tiền buổi tập:</div>
+                              ${item.sessionItems.map(si => `
                                 <div class="flex justify-between text-slate-700">
-                                  <span>• ${formatDateVN(si.date)} (${escapeHTML(si.courtName)})</span>
+                                  <span>• ${escapeHTML(formatDateVN(si.date))} - ${escapeHTML(si.courtName)} (x${si.coeff})</span>
                                   <span class="font-semibold">${formatVND(si.amount)}</span>
                                 </div>
                               `).join('')}
                             </div>
-                          `}
+                          ` : ''}
 
-                          ${m.betItems.length > 0 ? `
-                            <div class="pt-2 border-t border-emerald-200/70">
-                              <div class="font-semibold text-emerald-900 mb-1">Chi tiết Kèo Độ:</div>
-                              <div class="space-y-1">
-                                ${m.betItems.map(bi => `
-                                  <div class="flex justify-between ${bi.isWin ? 'text-[#059669]' : 'text-rose-700'}">
-                                    <span>• ${formatDateVN(bi.date)}: ${escapeHTML(bi.label)}</span>
-                                    <span class="font-semibold">${bi.isWin ? `-${formatVND(Math.abs(bi.amount))}` : `+${formatVND(bi.amount)}`}</span>
-                                  </div>
-                                `).join('')}
-                              </div>
+                          ${item.betItems.length > 0 ? `
+                            <div class="space-y-1 pt-1 border-t border-emerald-200/70">
+                              <div class="font-bold text-emerald-900">Kèo Độ:</div>
+                              ${item.betItems.map(bi => `
+                                <div class="flex justify-between ${bi.isWin ? 'text-[#047857]' : 'text-rose-700'}">
+                                  <span>• ${escapeHTML(formatDateVN(bi.date))} - ${escapeHTML(bi.label)}</span>
+                                  <span class="font-semibold">${bi.amount < 0 ? '-' + formatVND(Math.abs(bi.amount)) : formatVND(bi.amount)}</span>
+                                </div>
+                              `).join('')}
                             </div>
                           ` : ''}
 
-                          ${m.paymentItems.length > 0 ? `
-                            <div class="pt-2 border-t border-emerald-200/70">
-                              <div class="font-semibold text-emerald-900 mb-1">Lịch sử đã thanh toán:</div>
-                              ${m.paymentItems.map(pi => `
-                                <div class="flex justify-between text-[#059669]">
-                                  <span>✓ ${formatDateVN(pi.date)} ${pi.note ? `(${escapeHTML(pi.note)})` : ''}</span>
-                                  <span class="font-bold">+${formatVND(pi.amount)}</span>
+                          ${item.paymentItems.length > 0 ? `
+                            <div class="space-y-1 pt-1 border-t border-emerald-200/70">
+                              <div class="font-bold text-[#047857]">Lịch sử đã đóng tiền:</div>
+                              ${item.paymentItems.map(pi => `
+                                <div class="flex items-center justify-between text-emerald-800">
+                                  <span>• ${escapeHTML(formatDateVN(pi.date))}${pi.note ? ` (${escapeHTML(pi.note)})` : ''}</span>
+                                  <div class="flex items-center gap-2">
+                                    <span class="font-bold">+${formatVND(pi.amount)}</span>
+                                    ${isAdmin ? `<button onclick="deletePaymentRecord('${escapeHTML(pi.id)}')" class="text-rose-500 font-bold" title="Xóa lần đóng">✕</button>` : ''}
+                                  </div>
                                 </div>
                               `).join('')}
                             </div>
@@ -1723,8 +1591,8 @@
 
                           ${isAdmin ? `
                             <div class="pt-2 flex gap-2">
-                              <button onclick="openSettleDebtModal('${m.id}', '${escapeHTML(m.name)}', ${m.balance})" class="flex-1 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-xs">
-                                ✓ Xác nhận đã đóng tiền
+                              <button type="button" onclick="openPaymentModal('${escapeHTML(item.id)}')" class="flex-1 py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-2xs">
+                                💳 Xác nhận đóng tiền
                               </button>
                             </div>
                           ` : ''}
@@ -1742,129 +1610,142 @@
 
     function toggleDebtExpand(memberId) {
       window.uiState.expandedDebtMemberId = window.uiState.expandedDebtMemberId === memberId ? null : memberId;
-      renderApp();
+      window.renderApp();
     }
 
-    function openSettleDebtModal(memberId, memberName, currentBalance) {
+    function openPaymentModal(memberId) {
       if (!requireAdmin()) return;
-      const defaultPay = currentBalance > 0 ? formatNumberInput(currentBalance) : "";
+      const { membersLedger } = computeLedger();
+      const person = membersLedger.find(m => m.id === memberId);
+      if (!person) return;
+
+      const suggestedVal = person.balance > 0 ? formatNumberInput(person.balance) : "";
       openModal(`
         <div class="p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-emerald-950">Xác nhận đóng tiền</h3>
-            <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
+            <h3 class="text-base font-bold text-emerald-950">Xác nhận đóng tiền — ${escapeHTML(person.name)}</h3>
+            <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-600">✕</button>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-50 text-xs space-y-1">
-            <div class="text-slate-600">Thành viên: <strong class="text-emerald-950">${escapeHTML(memberName)}</strong></div>
-            <div class="text-slate-600">Số nợ hiện tại: <strong class="text-rose-600">${formatVND(Math.max(0, currentBalance))}</strong></div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Số tiền thực tế đã đóng (VNĐ)</label>
-            <input id="settleAmountInput" type="text" inputmode="numeric" value="${defaultPay}" oninput="this.value = formatNumberInput(this.value)" placeholder="Nhập số tiền..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-bold text-[#059669] focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex justify-between">
+            <span class="text-emerald-900">Số dư hiện tại:</span>
+            <strong class="${person.balance > 0 ? 'text-rose-600' : 'text-[#047857]'}">${person.balance > 0 ? 'Nợ ' + formatVND(person.balance) : '0đ'}</strong>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú (tùy chọn)</label>
-            <input id="settleNoteInput" type="text" placeholder="VD: Chuyển khoản VCB..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Số tiền đã đóng (VNĐ)</label>
+            <input id="payAmountInput" type="text" inputmode="numeric" value="${escapeHTML(suggestedVal)}" placeholder="0" oninput="this.value = formatNumberInput(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-base font-extrabold text-emerald-950" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Ghi chú (không bắt buộc)</label>
+            <input id="payNoteInput" type="text" placeholder="VD: Chuyển khoản Vietcombank..." class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 text-sm" />
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Hủy</button>
-            <button onclick="confirmSettleDebt('${memberId}', '${escapeHTML(memberName)}')" class="py-3 rounded-xl bg-[#059669] text-white text-xs font-bold">Lưu thanh toán</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="submitPaymentRecord('${escapeHTML(person.id)}', '${escapeHTML(person.name)}')" class="py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Lưu thanh toán</button>
           </div>
         </div>
       `);
+      setTimeout(() => document.getElementById('payAmountInput')?.focus(), 100);
     }
 
-    async function confirmSettleDebt(memberId, memberName) {
+    async function submitPaymentRecord(memberId, memberName) {
       if (!requireAdmin()) return;
-      const amount = parseFormattedNumber(document.getElementById('settleAmountInput')?.value);
-      const note = document.getElementById('settleNoteInput')?.value.trim() || "";
-      if (amount <= 0) {
-        showToast("Vui lòng nhập số tiền lớn hơn 0!", "warning");
+      const amt = parseFormattedNumber(document.getElementById('payAmountInput')?.value);
+      const note = (document.getElementById('payNoteInput')?.value || '').trim();
+      if (amt <= 0) {
+        window.showToast("Vui lòng nhập số tiền đóng lớn hơn 0!", "warning");
         return;
       }
-
       window.appState.payments.unshift({
         id: generateId("pay"),
         memberId,
         memberName,
-        amount,
+        amount: amt,
         date: new Date().toISOString().slice(0, 10),
         note
       });
-
       closeModal();
-      await window.persistAppState(`Đã ghi nhận ${memberName} đóng ${formatVND(amount)}`);
+      await window.persistAppState(`Đã ghi nhận ${escapeHTML(memberName)} đóng ${formatVND(amt)}!`);
     }
 
-    function copyZaloDebtReport() {
-      const { membersLedger, totalReceivable } = computeLedger();
+    async function deletePaymentRecord(paymentId) {
+      if (!requireAdmin()) return;
+      window.appState.payments = window.appState.payments.filter(p => p.id !== paymentId);
+      await window.persistAppState("Đã xóa khoản thanh toán & cập nhật công nợ!");
+    }
+
+    function copyDebtReportZalo() {
+      const { membersLedger, totalReceivable, totalSurplusFund } = computeLedger();
+      const s = window.appState.settings;
       const debtors = membersLedger.filter(m => m.balance > 0);
-      const st = window.appState.settings;
-      const clubName = st.clubName || DEFAULT_CLUB_NAME;
+
+      const lines = [
+        `🏸 THÔNG BÁO CÔNG NỢ - ${(s.clubName || "CLB Cầu Lông Tổ 7 - La Khê").toUpperCase()}`,
+        `📅 Ngày: ${formatDateVN(new Date().toISOString().slice(0, 10))}`,
+        `--------------------------------`
+      ];
 
       if (debtors.length === 0) {
-        showToast("Hiện tại không có thành viên nào đang nợ tiền!", "info");
-        return;
+        lines.push("✅ Hiện tại không có thành viên nào còn nợ tiền!");
+      } else {
+        debtors.forEach((d, idx) => {
+          lines.push(`${idx + 1}. ${d.name}: ${formatVND(d.balance)}`);
+        });
+        lines.push(`--------------------------------`);
+        lines.push(`📌 Tổng cần thu: ${formatVND(totalReceivable)}`);
       }
 
-      let lines = [];
-      lines.push(`🏸 THÔNG BÁO TIỀN SÂN CẦU - ${clubName.toUpperCase()}`);
-      lines.push(`📅 Cập nhật ngày: ${formatDateVN(new Date().toISOString().slice(0, 10))}`);
-      lines.push(`------------------------`);
-      debtors.forEach((d, idx) => {
-        lines.push(`${idx + 1}. ${d.name}: ${formatVND(d.balance)}`);
-      });
-      lines.push(`------------------------`);
-      lines.push(`💰 Tổng cần thu: ${formatVND(totalReceivable)}`);
-
-      if (st.bankName || st.bankAccount || st.bankOwner) {
-        lines.push(``);
-        lines.push(`🏦 THÔNG TIN CHUYỂN KHOẢN:`);
-        if (st.bankName) lines.push(`• Ngân hàng: ${st.bankName}`);
-        if (st.bankAccount) lines.push(`• Số TK: ${st.bankAccount}`);
-        if (st.bankOwner) lines.push(`• Chủ TK: ${st.bankOwner}`);
+      if (totalSurplusFund > 0) {
+        lines.push(`💰 Quỹ CLB hiện có: ${formatVND(totalSurplusFund)}`);
       }
 
-      copyTextToClipboard(lines.join("\n"), "Đã sao chép danh sách báo nợ! Hãy dán vào Zalo.");
+      if (s.bankName || s.bankAccount || s.bankOwner) {
+        lines.push(`--------------------------------`);
+        lines.push(`🏦 Thông tin chuyển khoản:`);
+        if (s.bankName) lines.push(`• Ngân hàng: ${s.bankName}`);
+        if (s.bankAccount) lines.push(`• STK: ${s.bankAccount}`);
+        if (s.bankOwner) lines.push(`• Chủ TK: ${s.bankOwner}`);
+      }
+
+      copyTextToClipboard(lines.join("
+"), "Đã sao chép tin nhắn báo nợ để dán Zalo!");
     }
 
-    // =========================================================================
-    // 8. TAB 3: THÀNH VIÊN & SÂN BÃI
-    // =========================================================================
     function renderMembersTab() {
-      const isAdmin = window.uiState.isAdmin;
       const members = window.appState.members;
       const courts = window.appState.courts;
+      const isAdmin = window.uiState.isAdmin;
 
       return `
-        <div class="space-y-4 animate-fade-in">
-          <!-- Members Section -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
+        <div class="space-y-3.5 animate-fade-in">
+          ${renderReadOnlyBanner()}
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-emerald-950">Thành viên cố định (${members.length})</h2>
+              <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                Danh sách Thành viên (${members.length})
+              </h2>
               ${isAdmin ? `
-                <button onclick="openMemberFormModal()" class="px-3 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs active:scale-95">
-                  + Thêm thành viên
+                <button onclick="openAddMemberModal()" class="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-2xs">
+                  + Thêm người
                 </button>
               ` : ''}
             </div>
 
             ${members.length === 0 ? `
-              <div class="py-6 text-center text-xs text-slate-500 bg-emerald-50/50 rounded-xl border border-dashed border-emerald-200">
-                Chưa có thành viên nào. ${isAdmin ? 'Bấm "+ Thêm thành viên" để bắt đầu.' : 'Mở khóa Quản trị để thêm thành viên.'}
-              </div>
+              <p class="text-xs text-slate-500 text-center py-4">Chưa có thành viên nào.</p>
             ` : `
               <div class="divide-y divide-emerald-50">
-                ${members.map(m => `
+                ${members.map((m, idx) => `
                   <div class="py-2.5 flex items-center justify-between gap-2">
-                    <div>
-                      <div class="font-bold text-sm text-emerald-950">${escapeHTML(m.name)}</div>
-                      <div class="text-[11px] text-slate-500">Hệ số mặc định: <strong class="text-[#059669]">${m.defaultCoeff ?? 1}</strong></div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold text-emerald-950 truncate">${idx + 1}. ${escapeHTML(m.name)}</div>
+                      <div class="text-[11px] text-slate-500">Hệ số mặc định: <strong class="text-[#047857]">${Number(m.defaultCoeff ?? 1)}</strong></div>
                     </div>
                     ${isAdmin ? `
-                      <div class="flex items-center gap-1.5">
-                        <button onclick="openMemberFormModal('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#059669] text-xs font-semibold">Sửa</button>
-                        <button onclick="confirmDeleteMember('${m.id}', '${escapeHTML(m.name)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Xóa</button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openEditMemberModal('${escapeHTML(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#047857] border border-emerald-200 text-xs font-semibold">Sửa</button>
+                        <button onclick="deleteMember('${escapeHTML(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">Xóa</button>
                       </div>
                     ` : ''}
                   </div>
@@ -1873,33 +1754,33 @@
             `}
           </div>
 
-          <!-- Courts Section -->
-          <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-emerald-950">Danh sách Sân bãi (${courts.length})</h2>
+              <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                Danh sách Sân bãi (${courts.length})
+              </h2>
               ${isAdmin ? `
-                <button onclick="openCourtFormModal()" class="px-3 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs active:scale-95">
+                <button onclick="openCourtModal()" class="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-2xs">
                   + Thêm sân
                 </button>
               ` : ''}
             </div>
 
             ${courts.length === 0 ? `
-              <div class="py-6 text-center text-xs text-slate-500 bg-emerald-50/50 rounded-xl border border-dashed border-emerald-200">
-                Chưa có sân nào được lưu. ${isAdmin ? 'Bấm "+ Thêm sân" để tạo danh sách sân hay đánh.' : ''}
-              </div>
+              <p class="text-xs text-slate-500 text-center py-4">Chưa có sân bãi nào. Anh có thể thêm sân tại đây hoặc gõ trực tiếp ở tab Buổi tập.</p>
             ` : `
-              <div class="divide-y divide-emerald-50">
+              <div class="space-y-2">
                 ${courts.map(c => `
-                  <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <div class="font-bold text-sm text-emerald-950 truncate">${escapeHTML(c.name)}</div>
-                      ${c.note ? `<div class="text-[11px] text-slate-500 truncate">${escapeHTML(c.note)}</div>` : ''}
+                      <div class="text-sm font-bold text-emerald-950 truncate">${escapeHTML(c.name)}</div>
+                      ${c.note ? `<div class="text-xs text-slate-500 truncate">${escapeHTML(c.note)}</div>` : ''}
                     </div>
                     ${isAdmin ? `
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openCourtFormModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-[#059669] text-xs font-semibold">Sửa</button>
-                        <button onclick="confirmDeleteCourt('${c.id}', '${escapeHTML(c.name)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Xóa</button>
+                        <button onclick="openCourtModal('${escapeHTML(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white text-[#047857] border border-emerald-200 text-xs font-semibold">Sửa</button>
+                        <button onclick="deleteCourt('${escapeHTML(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-600 border border-rose-200 text-xs font-semibold">Xóa</button>
                       </div>
                     ` : ''}
                   </div>
@@ -1911,226 +1792,266 @@
       `;
     }
 
-    function openMemberFormModal(memberId = null) {
+    function openAddMemberModal() {
       if (!requireAdmin()) return;
-      const existing = memberId ? window.appState.members.find(m => m.id === memberId) : null;
       openModal(`
         <div class="p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-emerald-950">${existing ? 'Sửa thông tin thành viên' : 'Thêm thành viên mới'}</h3>
+            <h3 class="text-base font-bold text-emerald-950">Thêm thành viên mới</h3>
             <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên thành viên</label>
-            <input id="memberNameInput" type="text" value="${existing ? escapeHTML(existing.name) : ''}" placeholder="Nhập họ tên hoặc biệt danh..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Họ tên / Biệt danh</label>
+            <input id="newMemberName" type="text" placeholder="VD: Anh Tuấn..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Hệ số chia tiền mặc định</label>
-            <input id="memberCoeffInput" type="number" step="0.1" min="0.1" value="${existing ? (existing.defaultCoeff ?? 1) : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#059669]" />
-            <p class="text-[11px] text-slate-500 mt-1">Mặc định là 1. Có thể đặt 0.8 hoặc 0.5 nếu CLB có quy định riêng.</p>
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Hệ số chia tiền mặc định</label>
+            <input id="newMemberCoeff" type="number" step="0.1" min="0.1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold" />
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Hủy</button>
-            <button onclick="saveMemberForm('${memberId || ''}')" class="py-3 rounded-xl bg-[#059669] text-white text-xs font-bold">Lưu thành viên</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="submitAddMember()" class="py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Thêm ngay</button>
           </div>
         </div>
       `);
-      setTimeout(() => document.getElementById('memberNameInput')?.focus(), 100);
+      setTimeout(() => document.getElementById('newMemberName')?.focus(), 100);
     }
 
-    async function saveMemberForm(memberId) {
+    async function submitAddMember() {
       if (!requireAdmin()) return;
-      const name = document.getElementById('memberNameInput')?.value.trim();
-      const coeff = parseFloat(document.getElementById('memberCoeffInput')?.value) || 1;
+      const name = (document.getElementById('newMemberName')?.value || '').trim();
+      const coeff = Math.max(0.1, Number(document.getElementById('newMemberCoeff')?.value) || 1);
       if (!name) {
-        showToast("Vui lòng nhập tên thành viên!", "warning");
+        window.showToast("Vui lòng nhập tên thành viên!", "warning");
         return;
       }
-
-      if (memberId) {
-        const idx = window.appState.members.findIndex(m => m.id === memberId);
-        if (idx !== -1) {
-          window.appState.members[idx].name = name;
-          window.appState.members[idx].defaultCoeff = coeff > 0 ? coeff : 1;
-        }
-      } else {
-        window.appState.members.push({
-          id: generateId("mem"),
-          name,
-          defaultCoeff: coeff > 0 ? coeff : 1
-        });
-      }
+      window.appState.members.push({ id: generateId("mem"), name, defaultCoeff: coeff });
       closeModal();
-      await window.persistAppState(memberId ? "Đã cập nhật thành viên!" : "Đã thêm thành viên mới!");
+      await window.persistAppState(`Đã thêm thành viên "${escapeHTML(name)}"!`);
     }
 
-    function confirmDeleteMember(memberId, name) {
+    function openEditMemberModal(memberId) {
       if (!requireAdmin()) return;
+      const m = window.appState.members.find(item => item.id === memberId);
+      if (!m) return;
       openModal(`
         <div class="p-5 space-y-4">
-          <h3 class="text-base font-bold text-rose-700">Xóa thành viên "${escapeHTML(name)}"?</h3>
-          <p class="text-xs text-slate-600">Thành viên này sẽ bị xóa khỏi danh sách điểm danh mới. Các buổi tập cũ đã chốt vẫn được giữ nguyên.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold">Hủy</button>
-            <button onclick="executeDeleteMember('${memberId}')" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Xác nhận xóa</button>
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-emerald-950">Sửa thông tin thành viên</h3>
+            <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Họ tên / Biệt danh</label>
+            <input id="editMemberName" type="text" value="${escapeHTML(m.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Hệ số chia tiền mặc định</label>
+            <input id="editMemberCoeff" type="number" step="0.1" min="0.1" value="${escapeHTML(m.defaultCoeff ?? 1)}" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="submitEditMember('${escapeHTML(m.id)}')" class="py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Lưu thay đổi</button>
           </div>
         </div>
       `);
     }
 
-    async function executeDeleteMember(memberId) {
-      window.appState.members = window.appState.members.filter(m => m.id !== memberId);
+    async function submitEditMember(memberId) {
+      if (!requireAdmin()) return;
+      const m = window.appState.members.find(item => item.id === memberId);
+      if (!m) return;
+      const name = (document.getElementById('editMemberName')?.value || '').trim();
+      const coeff = Math.max(0.1, Number(document.getElementById('editMemberCoeff')?.value) || 1);
+      if (!name) {
+        window.showToast("Tên không được để trống!", "warning");
+        return;
+      }
+      m.name = name;
+      m.defaultCoeff = coeff;
       closeModal();
-      await window.persistAppState("Đã xóa thành viên.");
+      await window.persistAppState("Đã cập nhật thành viên!");
     }
 
-    // Court CRUD
-    function openCourtFormModal(courtId = null) {
+    async function deleteMember(memberId) {
       if (!requireAdmin()) return;
-      const existing = courtId ? window.appState.courts.find(c => c.id === courtId) : null;
+      window.appState.members = window.appState.members.filter(m => m.id !== memberId);
+      await window.persistAppState("Đã xóa thành viên khỏi danh sách!");
+    }
+
+    function openCourtModal(courtId = null) {
+      if (!requireAdmin()) return;
+      const court = courtId ? window.appState.courts.find(c => c.id === courtId) : null;
       openModal(`
         <div class="p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-emerald-950">${existing ? 'Sửa thông tin sân' : 'Thêm sân cầu lông'}</h3>
+            <h3 class="text-base font-bold text-emerald-950">${court ? 'Sửa thông tin sân' : 'Thêm sân mới'}</h3>
             <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên sân</label>
-            <input id="courtNameInput" type="text" value="${existing ? escapeHTML(existing.name) : ''}" placeholder="Nhập tên sân..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Tên sân</label>
+            <input id="courtNameInput" type="text" placeholder="VD: Sân cầu lông Tổ 7 - Thảm 1" value="${escapeHTML(court?.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú địa chỉ / giá tham khảo (tùy chọn)</label>
-            <input id="courtNoteInput" type="text" value="${existing ? escapeHTML(existing.note || '') : ''}" placeholder="VD: Sân số 2 & 3, khung 19h-21h..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#059669]" />
+            <label class="block text-xs font-semibold text-emerald-900 mb-1">Ghi chú / địa chỉ / giá tham khảo</label>
+            <input id="courtNoteInput" type="text" placeholder="VD: 19h-21h, 120k/giờ..." value="${escapeHTML(court?.note || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Hủy</button>
-            <button onclick="saveCourtForm('${courtId || ''}')" class="py-3 rounded-xl bg-[#059669] text-white text-xs font-bold">Lưu sân</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="submitCourtModal('${escapeHTML(court?.id || '')}')" class="py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Lưu sân</button>
           </div>
         </div>
       `);
       setTimeout(() => document.getElementById('courtNameInput')?.focus(), 100);
     }
 
-    async function saveCourtForm(courtId) {
+    async function submitCourtModal(courtId) {
       if (!requireAdmin()) return;
-      const name = document.getElementById('courtNameInput')?.value.trim();
-      const note = document.getElementById('courtNoteInput')?.value.trim() || "";
+      const name = (document.getElementById('courtNameInput')?.value || '').trim();
+      const note = (document.getElementById('courtNoteInput')?.value || '').trim();
       if (!name) {
-        showToast("Vui lòng nhập tên sân!", "warning");
+        window.showToast("Vui lòng nhập tên sân!", "warning");
         return;
       }
       if (courtId) {
-        const idx = window.appState.courts.findIndex(c => c.id === courtId);
-        if (idx !== -1) {
-          window.appState.courts[idx].name = name;
-          window.appState.courts[idx].note = note;
-        }
+        const c = window.appState.courts.find(item => item.id === courtId);
+        if (c) { c.name = name; c.note = note; }
       } else {
-        window.appState.courts.push({
-          id: generateId("court"),
-          name,
-          note
-        });
+        window.appState.courts.push({ id: generateId("court"), name, note });
       }
       closeModal();
-      await window.persistAppState(courtId ? "Đã cập nhật sân!" : "Đã thêm sân mới!");
+      await window.persistAppState("Đã lưu danh sách sân bãi!");
     }
 
-    function confirmDeleteCourt(courtId, name) {
+    async function deleteCourt(courtId) {
       if (!requireAdmin()) return;
-      openModal(`
-        <div class="p-5 space-y-4">
-          <h3 class="text-base font-bold text-rose-700">Xóa sân "${escapeHTML(name)}"?</h3>
-          <p class="text-xs text-slate-600">Sân này sẽ bị xóa khỏi danh sách chọn nhanh.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold">Hủy</button>
-            <button onclick="executeDeleteCourt('${courtId}')" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Xóa sân</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function executeDeleteCourt(courtId) {
       window.appState.courts = window.appState.courts.filter(c => c.id !== courtId);
-      closeModal();
-      await window.persistAppState("Đã xóa sân.");
+      await window.persistAppState("Đã xóa sân khỏi danh sách!");
     }
 
-    // =========================================================================
-    // 9. TAB 4: LỊCH SỬ & CÀI ĐẶT
-    // =========================================================================
-    // 1. DEFAULT INITIAL STATE WITH PRE-POPULATED 21 MEMBERS (CLEAN COURTS/FUNDS)
-    // =========================================================================
-    const DEFAULT_CLUB_NAME = "CLB Cầu Lông Tổ 7 - La Khê";
-    const LOCAL_CACHE_KEY = "clb_caulong_to7_lakhe_cache_v1";
-    const LOCAL_ADMIN_SESSION_KEY = "clb_caulong_to7_admin_unlocked";
-    const LOCAL_CUSTOM_FB_KEY = "clb_caulong_to7_custom_firebase";
+    function renderSettingsTab() {
+      const s = window.appState.settings;
+      const sessions = window.appState.sessions;
+      const isAdmin = window.uiState.isAdmin;
 
-    const DEFAULT_MEMBERS_ROSTER = [
-      { id: "mem_01", name: "Hoàng Bách", defaultCoeff: 1 },
-      { id: "mem_02", name: "Tường Nguyễn", defaultCoeff: 1 },
-      { id: "mem_03", name: "A. Hưng", defaultCoeff: 1 },
-      { id: "mem_04", name: "A. Mạnh", defaultCoeff: 1 },
-      { id: "mem_05", name: "Lê Vũ Thành", defaultCoeff: 1 },
-      { id: "mem_06", name: "Bùi Thế Long", defaultCoeff: 1 },
-      { id: "mem_07", name: "Đăng Bộ Land", defaultCoeff: 1 },
-      { id: "mem_08", name: "Dong Ba Duong", defaultCoeff: 1 },
-      { id: "mem_09", name: "Duy Hòa", defaultCoeff: 1 },
-      { id: "mem_10", name: "Hữu Thắng", defaultCoeff: 1 },
-      { id: "mem_11", name: "Lăng", defaultCoeff: 1 },
-      { id: "mem_12", name: "Mr Linh", defaultCoeff: 1 },
-      { id: "mem_13", name: "Nguyễn Đức Thịnh", defaultCoeff: 1 },
-      { id: "mem_14", name: "Nguyễn Tài Anh", defaultCoeff: 1 },
-      { id: "mem_15", name: "Nguyễn Xuân Hải", defaultCoeff: 1 },
-      { id: "mem_16", name: "Nguyễn Xuân Sơn", defaultCoeff: 1 },
-      { id: "mem_17", name: "Tùng Vũ", defaultCoeff: 1 },
-      { id: "mem_18", name: "Văn Vỹ", defaultCoeff: 1 },
-      { id: "mem_19", name: "Xuân Thành", defaultCoeff: 1 },
-      { id: "mem_20", name: "Sếp Lâm", defaultCoeff: 1 },
-      { id: "mem_21", name: "A.Tám", defaultCoeff: 1 }
-    ];
+      return `
+        <div class="space-y-3.5 animate-fade-in">
+          ${renderReadOnlyBanner()}
 
-    window.getDefaultMembersClone = function() {
-      return DEFAULT_MEMBERS_ROSTER.map(m => ({ ...m }));
-    };
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+              <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+              Lịch sử buổi tập đã chốt (${sessions.length})
+            </h2>
 
-    function createInitialEmptyState() {
-      return {
-        settings: {
-          clubName: DEFAULT_CLUB_NAME,
-          defaultShuttlePrice: 0,
-          bankName: "",
-          bankAccount: "",
-          bankOwner: "",
-          roundUpThousand: true,
-          adminPassword: "" // Empty initially -> uses default '123456' until changed
-        },
-        members: window.getDefaultMembersClone(), // Pre-populated 21 members
-        courts: [],     // Empty initially
-        sessions: [],   // Empty initially
-        payments: [],   // Empty initially
-        updatedAt: 0
-      };
-    }
+            ${sessions.length === 0 ? `
+              <p class="text-xs text-slate-500 text-center py-4">Chưa có buổi tập nào được chốt sổ.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${sessions.map(sess => `
+                  <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-bold text-emerald-950">${escapeHTML(formatDateVN(sess.date))}</span>
+                        <span class="text-emerald-800 font-medium"> • ${escapeHTML(sess.courtName || "Sân")}</span>
+                      </div>
+                      <span class="font-extrabold text-[#047857] text-sm">${formatVND(sess.totalCost)}</span>
+                    </div>
 
-    // Global App State
-// ... existing code ... -->
-            <!-- 4. Sao lưu & Reset dữ liệu -->
-            <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs space-y-3">
-              <h2 class="text-sm font-bold text-emerald-950">Sao lưu & Quản lý dữ liệu</h2>
-              <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <button onclick="exportDataJSON()" class="py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] font-bold">
-                  ⬇️ Xuất file JSON
+                    <div class="text-[11px] text-slate-600">
+                      Sân: ${formatVND(sess.courtCost)} • Cầu: ${formatVND(sess.shuttleCost)} (${sess.shuttleQty || 0} quả) • Khác: ${formatVND(sess.otherCost)} • Dư quỹ: +${formatVND(sess.surplus)}
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${(sess.participants || []).map(p => `
+                        <span class="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[11px] font-medium text-emerald-950">
+                          ${escapeHTML(p.name)}: <strong>${formatVND(p.finalAmount)}</strong>
+                        </span>
+                      `).join('')}
+                    </div>
+
+                    ${isAdmin ? `
+                      <div class="pt-1 flex items-center justify-end gap-3 border-t border-emerald-100">
+                        <button onclick="startEditSession('${escapeHTML(sess.id)}')" class="text-[#047857] font-bold">Sửa buổi</button>
+                        <button onclick="deleteSession('${escapeHTML(sess.id)}')" class="text-rose-600 font-bold">Xóa buổi</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-3">
+            <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+              <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+              Cài đặt CLB & Chuyển khoản
+            </h2>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Tên Câu lạc bộ</label>
+              <input id="cfgClubName" type="text" value="${escapeHTML(s.clubName)}" ${!isAdmin ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-semibold text-emerald-950 disabled:bg-slate-50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Đơn giá 1 quả cầu mặc định (VNĐ)</label>
+              <input id="cfgShuttlePrice" type="text" inputmode="numeric" value="${s.defaultShuttlePrice ? Number(s.defaultShuttlePrice).toLocaleString('vi-VN') : ''}" placeholder="0" ${!isAdmin ? 'disabled' : ''} oninput="this.value = formatNumberInput(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold text-emerald-950 disabled:bg-slate-50" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Ngân hàng thủ quỹ</label>
+                <input id="cfgBankName" type="text" placeholder="VD: Vietcombank, MB..." value="${escapeHTML(s.bankName)}" ${!isAdmin ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm disabled:bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Số tài khoản</label>
+                <input id="cfgBankAccount" type="text" placeholder="Nhập STK..." value="${escapeHTML(s.bankAccount)}" ${!isAdmin ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm disabled:bg-slate-50" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-emerald-900 mb-1">Tên chủ tài khoản</label>
+              <input id="cfgBankOwner" type="text" placeholder="IN HOA KHÔNG DẤU..." value="${escapeHTML(s.bankOwner)}" ${!isAdmin ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm disabled:bg-slate-50" />
+            </div>
+
+            <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer">
+              <span class="text-xs font-semibold text-emerald-950">Tự động làm tròn lên 1.000đ (tiền lẻ cộng Quỹ)</span>
+              <input id="cfgRoundUp" type="checkbox" ${s.roundUpThousand ? 'checked' : ''} ${!isAdmin ? 'disabled' : ''} class="w-5 h-5 accent-[#059669] rounded" />
+            </label>
+
+            ${isAdmin ? `
+              <div class="pt-2 border-t border-emerald-100">
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Đổi mật khẩu quản trị (để trống nếu giữ mặc định 123456)</label>
+                <input id="cfgAdminPwd" type="text" placeholder="Nhập mật khẩu mới..." value="${escapeHTML(s.adminPassword || '')}" class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 text-sm font-semibold" />
+              </div>
+
+              <button type="button" onclick="saveClubSettings()" class="w-full py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-2xs">
+                💾 Lưu cài đặt & Đồng bộ Server
+              </button>
+            ` : ''}
+          </div>
+
+          ${isAdmin ? `
+            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-2.5">
+              <h2 class="font-bold text-emerald-950 text-sm flex items-center gap-1.5">
+                <span class="w-2 h-5 rounded-full bg-[#059669] inline-block"></span>
+                Sao lưu, Danh sách gốc & Dữ liệu
+              </h2>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-200 font-bold text-xs">
+                  ⬇️ Xuất JSON dự phòng
                 </button>
-                <button onclick="document.getElementById('jsonFileInput').click()" class="py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] font-bold">
+                <button type="button" onclick="document.getElementById('jsonFileInput').click()" class="py-2.5 px-3 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-200 font-bold text-xs">
                   ⬆️ Nhập file JSON
                 </button>
               </div>
-              <button onclick="confirmReloadDefaultRoster()" class="w-full py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-300 text-[#047857] font-bold text-xs">
+
+              <button type="button" onclick="restoreDefault21Members()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200 font-bold text-xs">
                 👥 Nạp lại danh sách 21 thành viên gốc
               </button>
-              <button onclick="confirmResetAllStep1()" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs">
-                🗑️ Xóa toàn bộ dữ liệu (Reset về trống)
+
+              <button type="button" onclick="openResetStep1Modal()" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs">
+                🗑️ Xóa toàn bộ dữ liệu (Reset)
               </button>
             </div>
           ` : ''}
@@ -2138,63 +2059,177 @@
       `;
     }
 
-    function openSessionDetailModal(sessionId) {
-// ... existing code ... -->
-    async function executeResetAll() {
-      const preservedPwd = window.appState.settings.adminPassword;
-      const preservedClub = window.appState.settings.clubName || DEFAULT_CLUB_NAME;
+    async function saveClubSettings() {
+      if (!requireAdmin()) return;
+      const clubName = (document.getElementById('cfgClubName')?.value || '').trim() || "CLB Cầu Lông Tổ 7 - La Khê";
+      const shuttlePrice = parseFormattedNumber(document.getElementById('cfgShuttlePrice')?.value);
+      const bankName = (document.getElementById('cfgBankName')?.value || '').trim();
+      const bankAccount = (document.getElementById('cfgBankAccount')?.value || '').trim();
+      const bankOwner = (document.getElementById('cfgBankOwner')?.value || '').trim();
+      const roundUpThousand = !!document.getElementById('cfgRoundUp')?.checked;
+      const adminPassword = (document.getElementById('cfgAdminPwd')?.value || '').trim();
+
+      window.appState.settings = {
+        ...window.appState.settings,
+        clubName,
+        defaultShuttlePrice: shuttlePrice,
+        bankName,
+        bankAccount,
+        bankOwner,
+        roundUpThousand,
+        adminPassword
+      };
+
+      if (shuttlePrice > 0 && !window.uiState.draftSession.shuttlePrice) {
+        window.uiState.draftSession.shuttlePrice = Number(shuttlePrice).toLocaleString('vi-VN');
+      }
+
+      await window.persistAppState("Đã lưu cài đặt CLB & đồng bộ Server!");
+    }
+
+    async function restoreDefault21Members() {
+      if (!requireAdmin()) return;
+      window.appState.members = window.getDefaultMembersClone();
+      await window.persistAppState("Đã nạp lại đủ 21 thành viên gốc!");
+    }
+
+    function exportBackupJSON() {
+      if (!requireAdmin()) return;
+      const dataStr = JSON.stringify(window.appState, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clb-caulong-to7-lakhe-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToast("Đã xuất file JSON dự phòng!", "success");
+    }
+
+    function handleImportJSONFile(event) {
+      if (!requireAdmin()) return;
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error("Invalid JSON");
+          window.appState = {
+            settings: {
+              clubName: parsed.settings?.clubName || "CLB Cầu Lông Tổ 7 - La Khê",
+              defaultShuttlePrice: Number(parsed.settings?.defaultShuttlePrice ?? parsed.settings?.shuttlePrice ?? 0) || 0,
+              bankName: parsed.settings?.bankName || "",
+              bankAccount: parsed.settings?.bankAccount || "",
+              bankOwner: parsed.settings?.bankOwner || "",
+              roundUpThousand: parsed.settings?.roundUpThousand ?? parsed.settings?.roundUp ?? true,
+              adminPassword: parsed.settings?.adminPassword || ""
+            },
+            members: Array.isArray(parsed.members) ? parsed.members.map(m => ({
+              id: m.id || generateId("mem"),
+              name: m.name || "Thành viên",
+              defaultCoeff: Number(m.defaultCoeff ?? m.weight ?? 1) || 1
+            })) : window.getDefaultMembersClone(),
+            courts: Array.isArray(parsed.courts) ? parsed.courts : [],
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            betMatches: Array.isArray(parsed.betMatches) ? parsed.betMatches : [],
+            payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+            updatedAt: Date.now()
+          };
+          await window.persistAppState("Đã nhập dữ liệu JSON & đồng bộ Server!");
+        } catch (err) {
+          window.showToast("File JSON không hợp lệ!", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetStep1Modal() {
+      if (!requireAdmin()) return;
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="text-lg font-bold text-rose-700">Xác nhận xóa toàn bộ dữ liệu (Bước 1/2)</h3>
+          <p class="text-sm text-slate-600">Hành động này sẽ xóa sạch sân bãi, buổi tập, kèo độ và công nợ hiện tại (giữ lại 21 thành viên gốc).</p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="openResetStep2Modal()" class="py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">Tiếp tục</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openResetStep2Modal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="text-lg font-bold text-rose-700">Xác nhận lần cuối (Bước 2/2)</h3>
+          <p class="text-sm text-slate-600">Gõ chữ <strong>XOA</strong> để xác nhận xóa toàn bộ dữ liệu trên máy và Server.</p>
+          <input id="resetConfirmText" type="text" placeholder="Gõ XOA..." class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 text-sm font-bold uppercase" />
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 font-semibold text-slate-600 text-sm">Hủy</button>
+            <button onclick="executeResetAllData()" class="py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">Xóa vĩnh viễn</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeResetAllData() {
+      const txt = (document.getElementById('resetConfirmText')?.value || '').trim().toUpperCase();
+      if (txt !== 'XOA') {
+        window.showToast("Vui lòng gõ XOA để xác nhận!", "warning");
+        return;
+      }
+      closeModal();
+      const keptPwd = window.appState.settings.adminPassword || "";
       window.appState = {
         settings: {
-          clubName: preservedClub,
+          clubName: "CLB Cầu Lông Tổ 7 - La Khê",
           defaultShuttlePrice: 0,
           bankName: "",
           bankAccount: "",
           bankOwner: "",
           roundUpThousand: true,
-          adminPassword: preservedPwd
+          adminPassword: keptPwd
         },
-        members: [],
+        members: window.getDefaultMembersClone(),
         courts: [],
         sessions: [],
         betMatches: [],
         payments: [],
         updatedAt: Date.now()
       };
-      closeModal();
-      await window.persistAppState("Đã xóa toàn bộ dữ liệu về trạng thái trống!");
+      resetDraftSession();
+      await window.persistAppState("Đã xóa toàn bộ dữ liệu & đồng bộ Server!");
     }
 
-    function confirmReloadDefaultRoster() {
-      if (!requireAdmin()) return;
-      openModal(`
-        <div class="p-5 space-y-4">
-          <h3 class="text-base font-bold text-emerald-950">Nạp lại danh sách 21 thành viên gốc?</h3>
-          <p class="text-xs text-slate-600">Các thành viên trong danh sách 21 người ban đầu (nếu bị xóa) sẽ được bổ sung lại mà không làm mất lịch sử buổi tập hay công nợ hiện có.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="closeModal()" class="py-3 rounded-xl border border-slate-200 text-xs font-semibold">Hủy</button>
-            <button onclick="executeReloadDefaultRoster()" class="py-3 rounded-xl bg-[#059669] text-white text-xs font-bold">Nạp danh sách</button>
-          </div>
-        </div>
-      `);
-    }
+    window.renderApp = function() {
+      renderHeaderAndNav();
+      const container = document.getElementById('appContainer');
+      if (!container) return;
 
-    async function executeReloadDefaultRoster() {
-      const defaults = window.getDefaultMembersClone();
-      const existingNames = new Set(window.appState.members.map(m => m.name.trim().toLowerCase()));
-      let addedCount = 0;
-      for (const dm of defaults) {
-        if (!existingNames.has(dm.name.trim().toLowerCase())) {
-          window.appState.members.push(dm);
-          addedCount++;
-        }
+      switch (window.uiState.activeTab) {
+        case 'bets':
+          container.innerHTML = renderBetsTab();
+          break;
+        case 'debts':
+          container.innerHTML = renderDebtsTab();
+          break;
+        case 'members':
+          container.innerHTML = renderMembersTab();
+          break;
+        case 'settings':
+          container.innerHTML = renderSettingsTab();
+          break;
+        case 'session':
+        default:
+          container.innerHTML = renderSessionTab();
+          break;
       }
-      closeModal();
-      if (addedCount > 0) {
-        await window.persistAppState(`Đã bổ sung ${addedCount} thành viên từ danh sách gốc!`);
-      } else {
-        showToast("Tất cả 21 thành viên gốc đều đã có trong danh sách!", "info");
-      }
-    }
+    };
 
-    // Boot App
-// ... existing code ... -->
+    window.renderApp();
+  </script>
+</body>
+</html>
