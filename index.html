@@ -51,6 +51,26 @@ nav button{flex:none;flex-direction:row;gap:10px;font-size:15px;padding:12px 14p
 <div id="modal"><div id="sheet"></div></div><div id="toast"></div>
 <script>
 const K='clb-v2-sach',DEF='CLB Cầu Lông Tổ 7 - La Khê';
+/* KHO DỮ LIỆU KHỞI TẠO: chủ tịch bấm “Tạo dữ liệu khởi tạo” trong tab Lịch sử rồi dán đè khối nằm giữa hai dòng đánh dấu bên dưới. Đổi số version (tăng lên) mỗi lần cập nhật để các máy nạp lại. */
+/*SEED-START*/
+const SEED={
+ version:1,
+ club:'CLB Cầu Lông Tổ 7 - La Khê',
+ president:{name:'Sếp Lâm',pin:'',pinHash:3782400482},
+ members:[
+  {name:'Hoàng Bách',f:1},{name:'Tường Nguyễn',f:1},{name:'A. Hưng',f:1},{name:'A. Mạnh',f:1},
+  {name:'Lê Vũ Thành',f:1},{name:'Bùi Thế Long',f:1},{name:'Đăng Bộ Land',f:1},{name:'Dong Ba Duong',f:1},
+  {name:'Duy Hòa',f:1},{name:'Hữu Thắng',f:1},{name:'Lăng',f:1},{name:'Mr Linh',f:1},
+  {name:'Nguyễn Đức Thịnh',f:1},{name:'Nguyễn Tài Anh',f:1},{name:'Nguyễn Xuân Hải',f:1},{name:'Nguyễn Xuân Sơn',f:1},
+  {name:'Tùng Vũ',f:1},{name:'Văn Vỹ',f:1},{name:'Xuân Thành',f:1},{name:'Sếp Lâm',f:1}
+ ],
+ courts:[{name:'Sân nhà văn hóa Tổ 7 - La Khê',note:''}],
+ tube:0,
+ bank:'Techcombank',
+ acc:'9092222666',
+ owner:'VU MINH GIAO'
+};
+/*SEED-END*/
 const blank=()=>({set:{club:DEF,tube:0,bank:'',acc:'',owner:'',round:true},members:[],courts:[],sessions:[],pays:[],news:[],charges:[],bets:[],kd:{stake:50000,ov:{}},pres:{name:'',pin:0},draft:null});
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.members))S=blank();S.bets=S.bets||[];S.kd=S.kd||{stake:50000,ov:{}};S.news=S.news||[];S.charges=S.charges||[];S.pres=S.pres||{name:'',pin:0};
@@ -86,8 +106,8 @@ function msg(ids){
  const L=ids.map(id=>`• ${mem(id).name}: ${vnd(-bal(id))}`);
  return `📣 ${S.set.club||DEF} - THÔNG BÁO CÔNG NỢ\n${L.join('\n')}\nTổng cần thu: ${vnd(ids.reduce((a,i)=>a-bal(i),0))}${bankTxt()}`
 }
-function copy(t){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã sao chép, hãy dán vào nhóm Zalo')}catch(e){toast('Không sao chép được')}a.remove()};
- try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép, hãy dán vào nhóm Zalo'),f)}catch(e){f()}}
+function copy(t){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã sao chép')}catch(e){toast('Không sao chép được')}a.remove()};
+ try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép'),f)}catch(e){f()}}
 
 /* ----- giao diện ----- */
 const TABS=[['s','🏸','Buổi tập'],['k','🎯','Kèo độ'],['n','📢','Thông báo'],['d','💰','Công nợ'],['m','👥','Thành viên'],['h','🗂️','Lịch sử']];
@@ -143,7 +163,7 @@ function tabH(){
  <label>Ngân hàng</label><input data-s="bank" value="${esc(st.bank)}"><label>Số tài khoản</label><input data-s="acc" inputmode="numeric" value="${esc(st.acc)}"><label>Tên chủ tài khoản</label><input data-s="owner" value="${esc(st.owner)}">
  <div class="row" style="margin-top:8px"><div class="grow">Làm tròn lên hàng nghìn<br><small>Phần dư cộng vào quỹ dư của CLB</small></div><input type="checkbox" data-s="round" ${st.round?'checked':''}></div></div>
  <div class="top"><h2>Chủ tịch CLB</h2></div><div class="card">${S.pres.name&&!ui.auth?`<p style="margin-top:0">Chủ tịch hiện tại: <b>${esc(S.pres.name)}</b>. Hãy đăng nhập chủ tịch để thay đổi.</p><button class="btn w" data-a="login">Chủ tịch đăng nhập</button>`:`<label style="margin-top:0">Người được bầu làm chủ tịch</label><input id="pq" list="pl" value="${esc(S.pres.name)}" placeholder="Chọn hoặc gõ tên"><datalist id="pl">${S.members.map(m=>`<option value="${esc(m.name)}">`).join('')}</datalist><label>${S.pres.name?'Đổi mã PIN (để trống nếu giữ nguyên)':'Mã PIN của chủ tịch (4 đến 6 chữ số)'}</label><input id="pp" type="password" inputmode="numeric" maxlength="6"><button class="btn p w" style="margin-top:10px" data-a="savePres">Lưu chủ tịch</button>`}</div>
- <div class="top"><h2>Dữ liệu</h2></div><div class="card"><div class="two"><button class="btn" data-a="exp">Xuất JSON</button><button class="btn" data-a="imp">Nhập JSON</button></div>
+ <div class="top"><h2>Dữ liệu</h2></div><div class="card"><div class="two"><button class="btn" data-a="exp">Xuất JSON</button><button class="btn" data-a="imp">Nhập JSON</button></div>${ui.auth&&S.pres.name?`<button class="btn w" style="margin-top:10px" data-a="genSeed">Tạo dữ liệu khởi tạo cho index.html (chủ tịch)</button>`:''}
  <textarea id="js" rows="4" style="margin-top:10px" placeholder="Bấm “Xuất JSON” để lấy dữ liệu sao lưu. Muốn khôi phục thì dán JSON vào đây rồi bấm “Nhập JSON”."></textarea>
  <button class="btn d w" style="margin-top:10px" data-a="reset1">Xóa toàn bộ dữ liệu</button></div>`
 }
@@ -215,6 +235,10 @@ const A={
  login(){openM(`<h2>Chủ tịch đăng nhập</h2><p>Chủ tịch: <b>${esc(S.pres.name)}</b></p><label>Mã PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="6"><div class="two" style="margin-top:14px"><button class="btn" data-a="x">Hủy</button><button class="btn p" data-a="doLogin">Đăng nhập</button></div>`)},
  doLogin(){if(hs(g('lp').value.trim())!==S.pres.pin)return toast('Mã PIN chưa đúng');ui.auth=true;closeM();render();toast('Đã đăng nhập chủ tịch')},
  logout(){ui.auth=false;render()},
+ genSeed(){if(!(ui.auth&&S.pres.name))return toast('Chỉ chủ tịch mới tạo được');
+  const o={version:Math.max(SEED.version||0,S.seedV||0)+1,club:S.set.club,president:{name:S.pres.name,pin:'',pinHash:S.pres.pin},members:S.members.filter(m=>!m.g).map(m=>({name:m.name,f:m.f})),courts:S.courts.map(c=>({name:c.name,note:c.note||''})),tube:S.set.tube||0,bank:S.set.bank||'',acc:S.set.acc||'',owner:S.set.owner||''};
+  openM(`<h2>Dữ liệu khởi tạo cho index.html</h2><p class="mut" style="margin-top:0">Mở file index.html trên GitHub, tìm 2 dòng <b>SEED-START</b> và <b>SEED-END</b>, thay toàn bộ phần nằm giữa bằng đoạn dưới, rồi Commit. Mọi máy mở link sẽ có sẵn thành viên, sân, chủ tịch và thông tin chuyển khoản. Mã PIN được lưu dạng mã băm, không phải chữ gốc.</p><textarea id="sd" rows="10" readonly>${esc('const SEED='+JSON.stringify(o,null,1)+';')}</textarea><div class="two" style="margin-top:12px"><button class="btn" data-a="x">Đóng</button><button class="btn p" data-a="copySeed">Sao chép</button></div>`)},
+ copySeed(){copy(g('sd').value)},
  kfmt(d){ui.kf=+d.n;ui.kA=(ui.kA||[]).slice(0,ui.kf);ui.kB=(ui.kB||[]).slice(0,ui.kf);render()},
  kpick(d){const me='k'+d.s,ot=d.s=='A'?'kB':'kA';ui[ot]=ui[ot].filter(i=>i!=d.id);const l=ui[me],i=l.indexOf(d.id);if(i>=0)l.splice(i,1);else{if(l.length>=ui.kf)l.shift();l.push(d.id)}render()},
  kwin(d){if(ui.kA.length!=ui.kf||ui.kB.length!=ui.kf)return;const L=d.w=='A'?ui.kB:ui.kA;S.bets.push({id:uid(),date:today(),at:Date.now(),fmt:ui.kf,A:ui.kA.slice(),B:ui.kB.slice(),sa:ui.sa||'',sb:ui.sb||'',win:d.w,pay:kdPay(L)});ui.kA=[];ui.kB=[];ui.sa='';ui.sb='';save();render();toast('Đã ghi trận, tiền thua kèo đã cộng vào công nợ')},
@@ -263,6 +287,17 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(d.s){S.set[d.s]=t.type=='checkbox'?t.checked:t.classList.contains('money')?pm(t.value):t.value;save();if(d.s=='club'||d.s=='round')updSum()}});
 document.addEventListener('input',e=>{if(e.target.dataset.q)ui[e.target.dataset.q]=e.target.value;if(e.target.id=='nt'&&g('nx'))g('nx').style.display=e.target.value=='d'?'block':'none'});
 g('modal').addEventListener('click',e=>{if(e.target.id=='modal')closeM()});
+function applySeed(){
+ const Z=SEED;if(!Z||!Z.version||(S.seedV||0)>=Z.version)return;
+ const key=s=>String(s).trim().toLowerCase();
+ (Z.members||[]).forEach(m=>{if(m.name&&!S.members.some(x=>key(x.name)==key(m.name)))S.members.push({id:uid(),name:String(m.name).trim(),f:coef(m.f==null?1:m.f)})});
+ (Z.courts||[]).forEach(c=>{if(c.name&&!S.courts.some(x=>key(x.name)==key(c.name)))S.courts.push({id:uid(),name:String(c.name).trim(),note:c.note||''})});
+ if(Z.club)S.set.club=Z.club;if(Z.tube&&!S.set.tube)S.set.tube=Z.tube;
+ ['bank','acc','owner'].forEach(k=>{if(Z[k])S.set[k]=Z[k]});
+ const p=Z.president||{};if(p.name)S.pres={name:String(p.name).trim(),pin:p.pinHash||(p.pin?hs(p.pin):S.pres.pin)||0};
+ S.seedV=Z.version;save();
+}
+applySeed();
 render();
 </script>
 </body>
