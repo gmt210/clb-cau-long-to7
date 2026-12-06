@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CLB Cầu Lông Tổ 7 - La Khê</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23059669'/><path d='M16 6l-4 9h8l-4-9z' fill='%23fff'/><rect x='14.5' y='15' width='3' height='11' rx='1.5' fill='%23fff'/></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1492,8 +1493,7 @@
         lines.push(`   😅 Thua: ${losers} -> ${formatVND(m.perLoserAmount)}/người`);
       });
 
-      copyTextToClipboard(lines.join("
-"), "Đã sao chép kết quả Kèo Độ để gửi Zalo!");
+      copyTextToClipboard(lines.join("\n"), "Đã sao chép kết quả Kèo Độ để gửi Zalo!");
     }
 
     function renderDebtsTab() {
@@ -1706,8 +1706,7 @@
         if (s.bankOwner) lines.push(`• Chủ TK: ${s.bankOwner}`);
       }
 
-      copyTextToClipboard(lines.join("
-"), "Đã sao chép tin nhắn báo nợ để dán Zalo!");
+      copyTextToClipboard(lines.join("\n"), "Đã sao chép tin nhắn báo nợ để dán Zalo!");
     }
 
     function renderMembersTab() {
